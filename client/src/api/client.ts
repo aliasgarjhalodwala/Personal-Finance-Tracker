@@ -39,7 +39,9 @@ export async function apiRequest<T = any>(
     const data = isJson ? await res.json() : await res.text();
 
     if (!res.ok) {
-      const errorMessage = (data && data.error) ? data.error : `Request failed with status ${res.status}`;
+      const errorMessage = (data && typeof data === 'object')
+        ? (data.message || data.error || `Request failed with status ${res.status}`)
+        : (typeof data === 'string' && data ? data : `Request failed with status ${res.status}`);
       if (res.status === 401 && !endpoint.includes('/auth/login') && !endpoint.includes('/auth/register')) {
         localStorage.removeItem('auth_token');
         localStorage.removeItem('auth_user');

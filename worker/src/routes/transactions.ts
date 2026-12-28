@@ -104,7 +104,7 @@ transactionRoutes.post('/', async (c) => {
     title.trim(),
     paymentMethod || 'UPI',
     date,
-    time || '10:42 AM',
+    time || new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
     notes || '',
     tags ? JSON.stringify(tags) : '[]',
     now,

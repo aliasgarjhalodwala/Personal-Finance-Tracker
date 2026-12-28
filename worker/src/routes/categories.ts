@@ -52,6 +52,50 @@ categoryRoutes.post('/', async (c) => {
   }, 201);
 });
 
+// Update Category
+categoryRoutes.put('/:id', async (c) => {
+  const user = c.get('user');
+  const id = c.req.param('id');
+  const { name, icon, color, type } = await c.req.json();
+
+  const existing = await c.env.DB.prepare('SELECT * FROM categories WHERE id = ?').bind(id).first() as any;
+  if (!existing) {
+    return c.json({ message: 'Category not found.' }, 404);
+  }
+  if (existing.isSystem) {
+    return c.json({ message: 'System default categories cannot be edited.' }, 403);
+  }
+  if (existing.userId !== user.id) {
+    return c.json({ message: 'Unauthorized to edit this category.' }, 403);
+  }
+
+  const now = new Date().toISOString();
+  await c.env.DB.prepare(`
+    UPDATE categories
+    SET name = COALESCE(?, name),
+        icon = COALESCE(?, icon),
+        color = COALESCE(?, color),
+        type = COALESCE(?, type),
+        updatedAt = ?
+    WHERE id = ? AND userId = ?
+  `).bind(
+    name?.trim() ?? null,
+    icon ?? null,
+    color ?? null,
+    type ?? null,
+    now,
+    id,
+    user.id
+  ).run();
+
+  const updated = await c.env.DB.prepare('SELECT * FROM categories WHERE id = ?').bind(id).first() as any;
+  return c.json({
+    ...updated,
+    isSystem: Boolean(updated.isSystem),
+    isDeleted: Boolean(updated.isDeleted)
+  });
+});
+
 // Delete Category
 categoryRoutes.delete('/:id', async (c) => {
   const user = c.get('user');

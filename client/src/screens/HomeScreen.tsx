@@ -6,14 +6,18 @@ import {
   TrendingUp,
   ReceiptText,
   PiggyBank,
-  Plus
+  Plus,
+  Minus,
+  BarChart3,
+  Wallet
 } from 'lucide-react';
 import { DashboardSummary, Transaction, Budget } from '../types';
 import { useCurrency } from '../context/CurrencyContext';
+import { useAuth } from '../context/AuthContext';
 import { SpendingBarChart } from '../components/reports/SpendingBarChart';
 import { CategoryBreakdown } from '../components/reports/CategoryBreakdown';
 import { CategoryIcon } from '../components/ui/CategoryIcon';
-import { formatMonthDisplay } from '../utils/date';
+import { formatMonthDisplay, formatDateLabel } from '../utils/date';
 
 interface HomeScreenProps {
   summary: DashboardSummary | null;
@@ -24,8 +28,16 @@ interface HomeScreenProps {
   onSelectTransaction: (tx: Transaction) => void;
   onBalanceCardClick?: () => void;
   onNavigateTab?: (tab: any) => void;
+  onAddTransaction?: (type: 'expense' | 'income') => void;
   isLoading?: boolean;
 }
+
+const getGreeting = () => {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Good morning';
+  if (hour < 17) return 'Good afternoon';
+  return 'Good evening';
+};
 
 export const HomeScreen: React.FC<HomeScreenProps> = ({
   summary,
@@ -36,10 +48,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   onSelectTransaction,
   onBalanceCardClick,
   onNavigateTab,
-  isLoading
+  onAddTransaction,
+  isLoading: _isLoading
 }) => {
   const { format } = useCurrency();
+  const { user } = useAuth();
 
+  const firstName = user?.name?.split(' ')[0] || 'there';
   const availableBalance = summary?.availableBalance ?? 0;
   const totalIncome = summary?.totalIncome ?? 0;
   const totalExpenses = summary?.totalExpenses ?? 0;
@@ -53,331 +68,258 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
   const monthlyTrend = summary?.monthlyTrend || [];
   const categoryBreakdown = summary?.categoryBreakdown || [];
 
+  const totalBudgeted = budgets.reduce((acc, b) => acc + b.amount, 0);
+  const totalBudgetSpent = budgets.reduce((acc, b) => acc + (b.spent || 0), 0);
+  const budgetRemaining = Math.max(0, totalBudgeted - totalBudgetSpent);
+  const budgetPct = totalBudgeted > 0 ? Math.round((totalBudgetSpent / totalBudgeted) * 100) : 0;
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      {/* 1. Top KPI Cards Grid (4 columns on desktop, 2x2 on mobile) */}
-      <div className="grid-4">
-        {/* Available Balance */}
-        <div
-          className="card card-interactive"
-          onClick={onBalanceCardClick}
-          style={{ cursor: 'pointer', padding: '16px 18px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}
-        >
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: 12, color: 'var(--text-secondary)', fontWeight: 600 }}>
-                Total Balance
-              </span>
-              <div
-                style={{
-                  width: 28,
-                  height: 28,
-                  borderRadius: 14,
-                  backgroundColor: 'var(--primary-light)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: 'var(--primary)'
-                }}
-              >
-                <ArrowRight size={14} />
-              </div>
-            </div>
-            <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-primary)', marginTop: 6, letterSpacing: -0.5 }}>
-              {format(availableBalance)}
-            </div>
-          </div>
-
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginTop: 10 }}>
-            <span
-              style={{
-                fontSize: 11,
-                fontWeight: 700,
-                color: balanceChange >= 0 ? '#10B981' : '#EF4444',
-                backgroundColor: balanceChange >= 0 ? 'var(--accent-income-bg)' : 'var(--accent-danger-bg)',
-                padding: '2px 6px',
-                borderRadius: 6
-              }}
-            >
-              {balanceChange >= 0 ? '↑' : '↓'} {Math.abs(balanceChange)}% vs last mo
-            </span>
-          </div>
+    <div className="page">
+      <div className="page-head">
+        <div className="page-head-main">
+          <div className="eyebrow">{getGreeting()}, {firstName}</div>
+          <h1 className="page-title">Your money, <em>in focus.</em></h1>
+          <p className="page-subtitle">
+            A quiet, clear view of {formatMonthDisplay(activeMonth)} — what came in, what went out, and what's left.
+          </p>
         </div>
 
-        {/* Total Income */}
-        <div className="card" style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: 12, color: 'var(--text-secondary)', fontWeight: 600 }}>
-                Monthly Income
-              </span>
-              <div
-                style={{
-                  width: 28,
-                  height: 28,
-                  borderRadius: 14,
-                  backgroundColor: 'var(--accent-income-bg)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: 'var(--accent-income)'
-                }}
-              >
-                <ArrowUpRight size={14} strokeWidth={2.5} />
-              </div>
-            </div>
-            <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-primary)', marginTop: 6, letterSpacing: -0.5 }}>
-              {format(totalIncome)}
-            </div>
-          </div>
-
-          <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 10, fontWeight: 500 }}>
-            {totalIncome > 0 ? 'Total recorded inflow' : 'No income recorded'}
-          </div>
-        </div>
-
-        {/* Total Expenses */}
-        <div className="card" style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: 12, color: 'var(--text-secondary)', fontWeight: 600 }}>
-                Total Spent
-              </span>
-              <div
-                style={{
-                  width: 28,
-                  height: 28,
-                  borderRadius: 14,
-                  backgroundColor: 'var(--accent-danger-bg)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: '#EF4444'
-                }}
-              >
-                <ArrowDownLeft size={14} strokeWidth={2.5} />
-              </div>
-            </div>
-            <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-primary)', marginTop: 6, letterSpacing: -0.5 }}>
-              {format(totalExpenses)}
-            </div>
-          </div>
-
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4, marginTop: 10 }}>
-            <span
-              style={{
-                fontSize: 11,
-                fontWeight: 700,
-                color: spendingChange <= 0 ? '#10B981' : '#EF4444',
-                backgroundColor: spendingChange <= 0 ? 'var(--accent-income-bg)' : 'var(--accent-danger-bg)',
-                padding: '2px 6px',
-                borderRadius: 6
-              }}
-            >
-              {spendingChange <= 0 ? '↓' : '↑'} {Math.abs(spendingChange)}% mom
-            </span>
-          </div>
-        </div>
-
-        {/* Savings Rate */}
-        <div className="card" style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span style={{ fontSize: 12, color: 'var(--text-secondary)', fontWeight: 600 }}>
-                Savings Rate
-              </span>
-              <div
-                style={{
-                  width: 28,
-                  height: 28,
-                  borderRadius: 14,
-                  backgroundColor: 'var(--accent-info-bg)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: 'var(--accent-info)'
-                }}
-              >
-                <TrendingUp size={14} />
-              </div>
-            </div>
-            <div style={{ fontSize: 22, fontWeight: 800, color: '#10B981', marginTop: 6, letterSpacing: -0.5 }}>
-              {savingsRate}%
-            </div>
-          </div>
-
-          <div style={{ width: '100%', height: 5, backgroundColor: 'var(--bg-card-subtle)', borderRadius: 3, marginTop: 10, overflow: 'hidden' }}>
-            <div style={{ width: `${Math.min(100, savingsRate)}%`, height: '100%', backgroundColor: '#10B981', borderRadius: 3 }} />
-          </div>
+        <div className="head-actions">
+          <button className="btn-secondary btn-sm" onClick={onSeeAllTransactions}>
+            <ReceiptText size={15} />
+            <span>Activity</span>
+          </button>
+          <button className="btn-primary btn-sm" onClick={() => onAddTransaction?.('expense')}>
+            <Plus size={15} strokeWidth={2.5} />
+            <span>Add expense</span>
+          </button>
         </div>
       </div>
 
-      {/* 2. Middle Section (Main Trend Chart + Budget Health) */}
-      <div className="grid-main-side">
-        {/* Left: 6-Month Cash Flow Trend */}
-        <div className="card" style={{ padding: '20px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-            <div>
-              <h2 style={{ fontSize: 17, fontWeight: 800, margin: 0, color: 'var(--text-primary)' }}>
-                Cash Flow Overview
-              </h2>
-              <p style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2 }}>
-                Monthly spending volume trajectory
-              </p>
+      {/* Hero balance + key stats */}
+      <section className="dash-top">
+        <div className="balance-hero">
+          <div>
+            <div className="hero-top">
+              <span className="hero-label">
+                <Wallet size={14} />
+                Total balance
+              </span>
+              <span className="hero-month">{formatMonthDisplay(activeMonth)}</span>
             </div>
-            <span
-              style={{
-                fontSize: 11,
-                fontWeight: 700,
-                color: 'var(--text-secondary)',
-                backgroundColor: 'var(--bg-card-subtle)',
-                padding: '3px 8px',
-                borderRadius: 6
-              }}
-            >
-              {formatMonthDisplay(activeMonth)}
-            </span>
+
+            <div className="hero-amount">{format(availableBalance)}</div>
+
+            <div className="hero-meta">
+              <span className={`hero-delta ${balanceChange < 0 ? 'negative' : ''}`}>
+                {balanceChange >= 0 ? <ArrowUpRight size={12} /> : <ArrowDownLeft size={12} />}
+                {Math.abs(balanceChange)}%
+              </span>
+              <span className="hero-note">compared with last month</span>
+            </div>
+          </div>
+
+          <div className="hero-actions">
+            <button className="hero-action" onClick={() => onAddTransaction?.('expense')}>
+              <span className="hero-action-icon"><Minus size={19} strokeWidth={2.2} /></span>
+              <span className="hero-action-label">Add expense</span>
+            </button>
+            <button className="hero-action" onClick={() => onAddTransaction?.('income')}>
+              <span className="hero-action-icon"><Plus size={19} strokeWidth={2.2} /></span>
+              <span className="hero-action-label">Add income</span>
+            </button>
+            <button className="hero-action" onClick={onBalanceCardClick || (() => onNavigateTab?.('insights'))}>
+              <span className="hero-action-icon"><BarChart3 size={18} strokeWidth={2} /></span>
+              <span className="hero-action-label">Insights</span>
+            </button>
+          </div>
+        </div>
+
+        <div className="hero-side">
+          <div className="stat-card">
+            <div className="stat-top">
+              <span className="stat-label">Income</span>
+              <span className="stat-icon income"><ArrowUpRight size={14} strokeWidth={2.3} /></span>
+            </div>
+            <div className="stat-value">{format(totalIncome)}</div>
+            <div className="stat-foot">
+              <span>{totalIncome > 0 ? 'Total inflow this month' : 'No income recorded yet'}</span>
+            </div>
+          </div>
+
+          <div className="stat-card">
+            <div className="stat-top">
+              <span className="stat-label">Expenses</span>
+              <span className="stat-icon expense"><ArrowDownLeft size={14} strokeWidth={2.3} /></span>
+            </div>
+            <div className="stat-value">{format(totalExpenses)}</div>
+            <div className="stat-foot">
+              <span className={`chip ${spendingChange <= 0 ? 'chip-income' : 'chip-expense'}`}>
+                {spendingChange <= 0 ? '↓' : '↑'} {Math.abs(spendingChange)}%
+              </span>
+              <span>vs last month</span>
+            </div>
+          </div>
+
+          <div className="stat-card">
+            <div className="stat-top">
+              <span className="stat-label">Savings rate</span>
+              <span className="stat-icon savings"><TrendingUp size={14} /></span>
+            </div>
+            <div className="stat-value positive">{savingsRate}%</div>
+            <div>
+              <div className="stat-progress">
+                <span style={{ width: `${Math.min(100, savingsRate)}%`, background: 'var(--accent-info)' }} />
+              </div>
+              <div className="stat-foot" style={{ marginTop: 6 }}>
+                <span>{savingsRate > 0 ? 'of income kept' : 'Nothing saved yet'}</span>
+              </div>
+            </div>
+          </div>
+
+          <div
+            className="stat-card"
+            onClick={() => onNavigateTab?.('budgets')}
+            style={{ cursor: 'pointer' }}
+          >
+            <div className="stat-top">
+              <span className="stat-label">Budget left</span>
+              <span className="stat-icon budget"><PiggyBank size={14} /></span>
+            </div>
+            <div className={`stat-value ${totalBudgeted > 0 && budgetPct > 100 ? 'negative' : ''}`}>
+              {totalBudgeted > 0 ? format(budgetRemaining) : '—'}
+            </div>
+            {totalBudgeted > 0 ? (
+              <div>
+                <div className="stat-progress">
+                  <span
+                    style={{
+                      width: `${Math.min(100, budgetPct)}%`,
+                      background: budgetPct > 100 ? 'var(--accent-danger)' : budgetPct > 80 ? 'var(--accent-warning)' : 'var(--primary)'
+                    }}
+                  />
+                </div>
+                <div className="stat-foot" style={{ marginTop: 6 }}>
+                  <span>{budgetPct}% of budget used</span>
+                </div>
+              </div>
+            ) : (
+              <div className="stat-foot">
+                <span>No budgets set for this month</span>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Trend + category breakdown */}
+      <section className="grid-main-side">
+        <div className="card section-card">
+          <div className="section-head">
+            <div>
+              <h2 className="section-title">Cash flow</h2>
+              <p className="section-sub">Monthly spending rhythm over the last six months</p>
+            </div>
+            <span className="chip chip-neutral">{formatMonthDisplay(activeMonth)}</span>
           </div>
 
           {monthlyTrend.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '40px 0', color: 'var(--text-muted)', fontSize: 13 }}>
-              No transaction history recorded yet.
-            </div>
+            <div className="empty-note">No transaction history recorded yet.</div>
           ) : (
-            <SpendingBarChart monthlyTrend={monthlyTrend} activeMonthKey={activeMonth} height={150} />
+            <SpendingBarChart monthlyTrend={monthlyTrend} activeMonthKey={activeMonth} height={172} />
           )}
         </div>
 
-        {/* Right: Category Distribution */}
-        <div className="card" style={{ padding: '20px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-            <h2 style={{ fontSize: 17, fontWeight: 800, margin: 0, color: 'var(--text-primary)' }}>
-              Spending by Category
-            </h2>
+        <div className="card section-card">
+          <div className="section-head">
+            <div>
+              <h2 className="section-title">Spending by category</h2>
+              <p className="section-sub">Where your money went this month</p>
+            </div>
             {onNavigateTab && (
-              <button
-                onClick={() => onNavigateTab('insights')}
-                style={{ background: 'none', border: 'none', color: 'var(--primary)', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
-              >
-                Insights &gt;
+              <button className="text-link" onClick={() => onNavigateTab('insights')}>
+                Details <ArrowRight size={13} />
               </button>
             )}
           </div>
 
           {categoryBreakdown.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '36px 0', color: 'var(--text-muted)', fontSize: 13 }}>
-              No categorized expenses for this month.
-            </div>
+            <div className="empty-note">No categorized expenses for this month.</div>
           ) : (
             <CategoryBreakdown categories={categoryBreakdown.slice(0, 4)} />
           )}
         </div>
-      </div>
+      </section>
 
-      {/* 3. Bottom Section: Recent Transactions */}
-      <div className="card" style={{ padding: '20px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+      {/* Recent transactions */}
+      <section className="card section-card tx-list-card">
+        <div className="section-head">
           <div>
-            <h2 style={{ fontSize: 17, fontWeight: 800, margin: 0, color: 'var(--text-primary)' }}>
-              Recent Transactions
-            </h2>
-            <p style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2 }}>
-              Latest transactions recorded
-            </p>
+            <h2 className="section-title">Recent activity</h2>
+            <p className="section-sub">Your latest money movements, all in one place</p>
           </div>
-
-          <button
-            onClick={onSeeAllTransactions}
-            className="btn-secondary"
-            style={{ height: 34, padding: '0 12px', fontSize: 12 }}
-          >
-            <span>View All</span>
-            <ArrowRight size={13} />
+          <button className="text-link" onClick={onSeeAllTransactions}>
+            See all <ArrowRight size={13} />
           </button>
         </div>
 
         {recentTransactions.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '36px 0', color: 'var(--text-muted)', fontSize: 13 }}>
-            No recent transactions found. Click "+ Add Transaction" to record your first entry.
+          <div className="empty-note">
+            Nothing here yet. Add your first transaction to start seeing the full picture.
           </div>
         ) : (
-          <div className="data-table-container">
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th>Description</th>
-                  <th>Category</th>
-                  <th>Date & Time</th>
-                  <th>Payment Method</th>
-                  <th style={{ textAlign: 'right' }}>Amount</th>
-                </tr>
-              </thead>
-              <tbody>
-                {recentTransactions.slice(0, 6).map((tx) => {
-                  const isIncome = tx.type === 'income';
-                  return (
-                    <tr
-                      key={tx.id}
-                      onClick={() => onSelectTransaction(tx)}
-                      style={{ cursor: 'pointer' }}
-                    >
-                      <td>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                          <CategoryIcon
-                            icon={tx.category?.icon}
-                            name={tx.title}
-                            color={tx.category?.color || (isIncome ? '#10B981' : '#64748B')}
-                            size={18}
-                          />
-                          <div>
-                            <div style={{ fontWeight: 700, color: 'var(--text-primary)', fontSize: 13 }}>{tx.title}</div>
-                            {tx.notes && (
-                              <div style={{ fontSize: 11, color: 'var(--text-muted)', maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                {tx.notes}
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      </td>
-                      <td>
-                        <span
-                          style={{
-                            fontSize: 11,
-                            fontWeight: 600,
-                            padding: '2px 7px',
-                            borderRadius: 6,
-                            backgroundColor: 'var(--bg-card-subtle)',
-                            color: 'var(--text-secondary)'
-                          }}
-                        >
-                          {tx.category?.name || (isIncome ? 'Income' : 'Expense')}
-                        </span>
-                      </td>
-                      <td style={{ fontSize: 12, color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>
-                        {tx.date}
-                      </td>
-                      <td>
-                        <span
-                          style={{
-                            fontSize: 11,
-                            fontWeight: 600,
-                            color: 'var(--text-secondary)'
-                          }}
-                        >
-                          {tx.paymentMethod || 'UPI'}
-                        </span>
-                      </td>
-                      <td style={{ textAlign: 'right', fontWeight: 800, fontSize: 14, color: isIncome ? 'var(--accent-income)' : 'var(--text-primary)', whiteSpace: 'nowrap' }}>
-                        {isIncome ? '+' : '-'}{format(tx.amount)}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+          <div className="tx-list">
+            {recentTransactions.slice(0, 6).map((tx) => {
+              const isIncome = tx.type === 'income';
+              return (
+                <div
+                  key={tx.id}
+                  className="tx-row"
+                  onClick={() => onSelectTransaction(tx)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onSelectTransaction(tx);
+                    }
+                  }}
+                >
+                  <div className="tx-row-main">
+                    <CategoryIcon
+                      icon={tx.category?.icon}
+                      name={tx.title}
+                      color={tx.category?.color || (isIncome ? '#3f8f6b' : '#8b8d97')}
+                      size={19}
+                    />
+                    <div style={{ minWidth: 0 }}>
+                      <div className="tx-row-title">{tx.title}</div>
+                      <div className="tx-row-sub">
+                        <span>{tx.category?.name || (isIncome ? 'Income' : 'Expense')}</span>
+                        <span className="dot" />
+                        <span>{tx.paymentMethod || 'UPI'}</span>
+                        {tx.notes && (
+                          <>
+                            <span className="dot" />
+                            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{tx.notes}</span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="tx-row-right">
+                    <span className="tx-row-date">{formatDateLabel(tx.date)}</span>
+                    <span className={`tx-row-amount ${isIncome ? 'income' : ''}`}>
+                      {isIncome ? '+' : '−'}{format(tx.amount)}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 };

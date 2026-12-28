@@ -1,166 +1,107 @@
-import React from 'react';
-import { Menu, Search, Bell, Plus } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Menu, Search, Bell, Plus, ChevronRight } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import type { NavTab } from './Sidebar';
 
 interface TopNavbarProps {
+  activeTab: NavTab;
   onOpenMobileMenu: () => void;
   onOpenSearch: () => void;
   onOpenNotifications: () => void;
   onAddTransaction: () => void;
+  onOpenProfile: () => void;
   unreadCount?: number;
 }
 
+const TAB_TITLES: Record<NavTab, string> = {
+  dashboard: 'Overview',
+  transactions: 'Transactions',
+  budgets: 'Budgets',
+  insights: 'Insights',
+  categories: 'Categories',
+  profile: 'Settings'
+};
+
 export const TopNavbar: React.FC<TopNavbarProps> = ({
+  activeTab,
   onOpenMobileMenu,
   onOpenSearch,
   onOpenNotifications,
   onAddTransaction,
+  onOpenProfile,
   unreadCount = 0
 }) => {
   const { user } = useAuth();
+  const [scrolled, setScrolled] = useState(false);
 
-  const now = new Date();
-  const dateFormatted = now.toLocaleDateString('en-GB', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric'
-  });
+  useEffect(() => {
+    const scroller = document.querySelector('.main-wrapper');
+    if (!scroller) return;
+    const onScroll = () => setScrolled(scroller.scrollTop > 8);
+    onScroll();
+    scroller.addEventListener('scroll', onScroll, { passive: true });
+    return () => scroller.removeEventListener('scroll', onScroll);
+  }, []);
 
   return (
-    <header className="top-navbar">
-      <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: '1 1 auto' }}>
-        {/* Mobile menu trigger */}
+    <header className={`top-navbar ${scrolled ? 'scrolled' : ''}`}>
+      <div className="topbar-left">
         <button
           onClick={onOpenMobileMenu}
           className="mobile-menu-btn"
-          style={{
-            background: 'none',
-            border: 'none',
-            color: 'var(--text-primary)',
-            cursor: 'pointer',
-            padding: 4,
-            display: 'none',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0
-          }}
           aria-label="Open navigation menu"
         >
-          <Menu size={22} />
+          <Menu size={19} />
         </button>
 
-        <div style={{ minWidth: 0, overflow: 'hidden' }}>
-          <div
-            style={{
-              fontSize: 15,
-              fontWeight: 800,
-              color: 'var(--text-primary)',
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis'
-            }}
-          >
-            Welcome, {user?.name || 'User'}
-          </div>
-          <div
-            className="top-navbar-date"
-            style={{
-              fontSize: 11,
-              color: 'var(--text-muted)',
-              fontWeight: 500,
-              whiteSpace: 'nowrap',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis'
-            }}
-          >
-            {dateFormatted}
-          </div>
+        <div className="topbar-crumb">
+          <span className="topbar-crumb-root">Workspace</span>
+          <ChevronRight size={13} />
+          <span className="topbar-crumb-current">{TAB_TITLES[activeTab]}</span>
         </div>
       </div>
 
-      {/* Right Controls */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-        {/* Global Search Bar Button (Desktop: Expanded bar, Mobile: Compact icon button) */}
+      <div className="topbar-right">
         <button
           onClick={onOpenSearch}
           className="top-search-trigger"
-          style={{
-            height: 38,
-            padding: '0 12px',
-            borderRadius: 'var(--radius-md)',
-            border: '1px solid var(--border-color)',
-            backgroundColor: 'var(--bg-input)',
-            color: 'var(--text-muted)',
-            fontSize: 13,
-            fontWeight: 500,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            cursor: 'pointer'
-          }}
           title="Search transactions (⌘K)"
         >
-          <Search size={16} />
-          <span className="top-search-label">Search...</span>
-          <kbd
-            className="top-search-kbd"
-            style={{
-              fontSize: 10,
-              padding: '2px 5px',
-              borderRadius: 4,
-              backgroundColor: 'var(--bg-card)',
-              border: '1px solid var(--border-color)',
-              color: 'var(--text-secondary)'
-            }}
-          >
-            ⌘K
-          </kbd>
+          <Search size={15} />
+          <span>Search anything…</span>
+          <kbd>⌘K</kbd>
         </button>
 
-        {/* Notifications Bell */}
         <button
           onClick={onOpenNotifications}
-          style={{
-            width: 38,
-            height: 38,
-            borderRadius: 'var(--radius-md)',
-            border: '1px solid var(--border-color)',
-            backgroundColor: 'var(--bg-card)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: 'var(--text-primary)',
-            cursor: 'pointer',
-            position: 'relative',
-            flexShrink: 0
-          }}
+          className="topbar-icon-btn"
           aria-label="Notifications"
         >
-          <Bell size={17} />
-          {unreadCount > 0 && (
-            <span
-              style={{
-                position: 'absolute',
-                top: 7,
-                right: 7,
-                width: 7,
-                height: 7,
-                backgroundColor: '#EF4444',
-                borderRadius: '50%'
-              }}
-            />
-          )}
+          <Bell size={16} />
+          {unreadCount > 0 && <span className="topbar-dot" />}
         </button>
 
-        {/* Add Transaction Button */}
+        <div className="topbar-divider" />
+
         <button
-          className="btn-primary"
-          onClick={onAddTransaction}
-          style={{ height: 38, padding: '0 12px', fontSize: 13, flexShrink: 0 }}
+          className="topbar-avatar-btn icon-ghost"
+          onClick={onOpenProfile}
+          title="Open settings"
+          aria-label="Open settings"
+          style={{ padding: 2 }}
         >
-          <Plus size={16} strokeWidth={2.5} />
-          <span className="top-add-btn-label">New Entry</span>
+          <span className="avatar avatar-sm">
+            {user?.avatar ? (
+              <img src={user.avatar} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            ) : (
+              user?.name?.charAt(0)?.toUpperCase() || 'U'
+            )}
+          </span>
+        </button>
+
+        <button className="btn-primary top-add-btn" onClick={onAddTransaction}>
+          <Plus size={15} strokeWidth={2.5} />
+          <span>New entry</span>
         </button>
       </div>
     </header>

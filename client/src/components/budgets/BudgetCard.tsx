@@ -15,92 +15,66 @@ export const BudgetCard: React.FC<BudgetCardProps> = ({ budget, onClick }) => {
   const pct = budget.percentage !== undefined ? budget.percentage : Math.round((spent / total) * 100);
   const isOver = pct > 100;
   const isApproaching = pct >= budget.alertThreshold && !isOver;
+  const remaining = Math.max(0, budget.amount - spent);
 
-  // Determine progress bar color based on category and status
-  let barColor = budget.category?.color || '#10B981';
+  let barColor = budget.category?.color || 'var(--primary)';
   if (isOver) {
-    barColor = '#EF4444';
+    barColor = 'var(--accent-danger)';
+  } else if (isApproaching) {
+    barColor = 'var(--accent-warning)';
   }
+
+  const toneClass = isOver ? 'over' : isApproaching ? 'warn' : 'good';
 
   return (
     <div
-      className="card card-interactive"
+      className="card card-interactive budget-card"
       onClick={() => onClick && onClick(budget)}
-      style={{
-        padding: '16px 18px',
-        marginBottom: 14,
-        cursor: onClick ? 'pointer' : 'default'
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={(e) => {
+        if (onClick && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          onClick(budget);
+        }
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+      <div className="budget-card-head">
+        <div className="tx-row-main">
           <CategoryIcon
             name={budget.category?.name}
             icon={budget.category?.icon}
-            color={budget.category?.color || '#3B82F6'}
+            color={budget.category?.color || '#d97757'}
+            size={20}
           />
-          <div>
-            <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-primary)' }}>
-              {budget.category?.name || 'Category'}
-            </div>
-            <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 2, fontWeight: 500 }}>
-              {format(spent)} <span style={{ color: 'var(--text-muted)' }}>/ {format(total)}</span>
+          <div style={{ minWidth: 0 }}>
+            <div className="budget-card-title">{budget.category?.name || 'Category'}</div>
+            <div className="budget-card-amounts">
+              {format(spent)} <span>/ {format(total)}</span>
             </div>
           </div>
         </div>
 
-        <div style={{ textAlign: 'right' }}>
-          <div
-            style={{
-              fontSize: 14,
-              fontWeight: 800,
-              color: isOver ? '#EF4444' : isApproaching ? '#F59E0B' : 'var(--accent-income)'
-            }}
-          >
-            {pct}%
-          </div>
-        </div>
+        <span className={`budget-card-pct ${toneClass}`}>{pct}%</span>
       </div>
 
-      {/* Progress Bar */}
-      <div
-        style={{
-          width: '100%',
-          height: 7,
-          backgroundColor: 'var(--bg-input)',
-          borderRadius: 4,
-          overflow: 'hidden',
-          marginBottom: isOver ? 8 : 0
-        }}
-      >
-        <div
-          style={{
-            height: '100%',
-            width: `${Math.min(pct, 100)}%`,
-            backgroundColor: barColor,
-            borderRadius: 4,
-            transition: 'width 0.4s ease-out'
-          }}
-        />
+      <div className="budget-progress">
+        <span style={{ width: `${Math.min(pct, 100)}%`, backgroundColor: barColor }} />
       </div>
 
-      {/* Over Budget Pill Badge (Screen 6) */}
-      {isOver && (
-        <div style={{ marginTop: 6, display: 'flex', justifyContent: 'flex-start' }}>
-          <span
-            style={{
-              fontSize: 11,
-              fontWeight: 700,
-              color: '#EF4444',
-              backgroundColor: 'var(--accent-danger-bg)',
-              padding: '2px 8px',
-              borderRadius: 6
-            }}
-          >
-            Over budget
-          </span>
-        </div>
-      )}
+      <div className="budget-card-foot">
+        {isOver ? (
+          <>
+            <span className="chip chip-expense">Over budget</span>
+            <span>{format(spent - budget.amount)} past limit</span>
+          </>
+        ) : (
+          <>
+            <span>{format(remaining)} remaining</span>
+            <span>Alert at {budget.alertThreshold}%</span>
+          </>
+        )}
+      </div>
     </div>
   );
 };

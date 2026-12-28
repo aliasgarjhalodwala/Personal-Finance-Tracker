@@ -2,6 +2,7 @@ import React from 'react';
 import { Transaction } from '../../types';
 import { CategoryIcon } from '../ui/CategoryIcon';
 import { useCurrency } from '../../context/CurrencyContext';
+import { formatDateLabel, getCurrentTimeString } from '../../utils/date';
 
 interface TransactionItemProps {
   transaction: Transaction;
@@ -17,43 +18,39 @@ export const TransactionItem: React.FC<TransactionItemProps> = ({
 
   return (
     <div
+      className="tx-row"
       onClick={() => onClick && onClick(transaction)}
-      style={{
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        padding: '12px 0',
-        cursor: onClick ? 'pointer' : 'default',
-        transition: 'background-color 0.15s ease'
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={(e) => {
+        if (onClick && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          onClick(transaction);
+        }
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+      <div className="tx-row-main">
         <CategoryIcon
           name={transaction.title}
           icon={transaction.category?.icon}
-          color={transaction.category?.color || (isIncome ? '#10B981' : '#64748B')}
+          color={transaction.category?.color || (isIncome ? '#3f8f6b' : '#8b8d97')}
+          size={18}
         />
 
-        <div>
-          <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--text-primary)' }}>
-            {transaction.title}
-          </div>
-          <div style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2, display: 'flex', alignItems: 'center', gap: 6 }}>
+        <div style={{ minWidth: 0 }}>
+          <div className="tx-row-title">{transaction.title}</div>
+          <div className="tx-row-sub">
             <span>{transaction.category?.name || (isIncome ? 'Income' : 'Expense')}</span>
-            <span>•</span>
-            <span>{transaction.time || '10:42 AM'}</span>
+            <span className="dot" />
+            <span>{formatDateLabel(transaction.date)} · {transaction.time || getCurrentTimeString()}</span>
           </div>
         </div>
       </div>
 
-      <div
-        style={{
-          fontSize: 15,
-          fontWeight: 700,
-          color: isIncome ? 'var(--accent-income)' : 'var(--text-primary)'
-        }}
-      >
-        {isIncome ? '+' : '-'}{format(transaction.amount)}
+      <div className="tx-row-right">
+        <span className={`tx-row-amount ${isIncome ? 'income' : ''}`} style={{ minWidth: 84 }}>
+          {isIncome ? '+' : '−'}{format(transaction.amount)}
+        </span>
       </div>
     </div>
   );

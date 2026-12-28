@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X, Clock } from 'lucide-react';
+import { getCurrentTimeString } from '../../utils/date';
 
 interface DatePickerModalProps {
   initialDate: string; // YYYY-MM-DD
@@ -10,7 +11,7 @@ interface DatePickerModalProps {
 
 export const DatePickerModal: React.FC<DatePickerModalProps> = ({
   initialDate,
-  initialTime = '10:42 AM',
+  initialTime = getCurrentTimeString(),
   onSelect,
   onClose
 }) => {
@@ -69,70 +70,34 @@ export const DatePickerModal: React.FC<DatePickerModalProps> = ({
     <div className="modal-overlay" onClick={onClose}>
       <div
         className="bottom-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Select date and time"
         onClick={(e) => e.stopPropagation()}
-        style={{ padding: '24px 20px 32px 20px' }}
+        style={{ maxWidth: 400 }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-          <h3 style={{ fontSize: 18, fontWeight: 700, margin: 0 }}>Select Date</h3>
-          <button
-            onClick={onClose}
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: 16,
-              border: 'none',
-              backgroundColor: 'var(--bg-input)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer'
-            }}
-          >
+        <div className="modal-head">
+          <div>
+            <h3 className="modal-title">Date & time</h3>
+            <p className="modal-sub">When did this happen?</p>
+          </div>
+          <button type="button" onClick={onClose} className="modal-close" aria-label="Close">
             <X size={16} />
           </button>
         </div>
 
-        {/* Date / Time Tabs (Screen 12) */}
-        <div
-          style={{
-            display: 'flex',
-            backgroundColor: 'var(--bg-input)',
-            borderRadius: 14,
-            padding: 4,
-            marginBottom: 20
-          }}
-        >
+        <div className="segmented" style={{ display: 'flex', width: '100%', marginBottom: 16 }}>
           <button
+            type="button"
+            className={`segmented-btn ${activeTab === 'date' ? 'active' : ''}`}
             onClick={() => setActiveTab('date')}
-            style={{
-              flex: 1,
-              height: 36,
-              borderRadius: 10,
-              border: 'none',
-              backgroundColor: activeTab === 'date' ? 'var(--bg-card)' : 'transparent',
-              color: activeTab === 'date' ? 'var(--text-primary)' : 'var(--text-secondary)',
-              fontWeight: 700,
-              fontSize: 14,
-              cursor: 'pointer',
-              boxShadow: activeTab === 'date' ? 'var(--shadow-sm)' : 'none'
-            }}
           >
             Date
           </button>
           <button
+            type="button"
+            className={`segmented-btn ${activeTab === 'time' ? 'active' : ''}`}
             onClick={() => setActiveTab('time')}
-            style={{
-              flex: 1,
-              height: 36,
-              borderRadius: 10,
-              border: 'none',
-              backgroundColor: activeTab === 'time' ? 'var(--bg-card)' : 'transparent',
-              color: activeTab === 'time' ? 'var(--text-primary)' : 'var(--text-secondary)',
-              fontWeight: 700,
-              fontSize: 14,
-              cursor: 'pointer',
-              boxShadow: activeTab === 'time' ? 'var(--shadow-sm)' : 'none'
-            }}
           >
             Time
           </button>
@@ -140,77 +105,45 @@ export const DatePickerModal: React.FC<DatePickerModalProps> = ({
 
         {activeTab === 'date' ? (
           <div>
-            {/* Month Navigator */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-              <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-primary)' }}>
+            <div className="cal-nav">
+              <span className="cal-month">
                 {monthNames[currentMonth]} {currentYear}
               </span>
-              <div style={{ display: 'flex', gap: 6 }}>
+              <div className="cal-nav-btns">
                 <button
+                  type="button"
+                  className="cal-nav-btn"
                   onClick={handlePrevMonth}
-                  style={{
-                    width: 32,
-                    height: 32,
-                    borderRadius: 8,
-                    border: '1px solid var(--border-color)',
-                    backgroundColor: 'var(--bg-card)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer'
-                  }}
+                  aria-label="Previous month"
                 >
                   <ChevronLeft size={16} />
                 </button>
                 <button
+                  type="button"
+                  className="cal-nav-btn"
                   onClick={handleNextMonth}
-                  style={{
-                    width: 32,
-                    height: 32,
-                    borderRadius: 8,
-                    border: '1px solid var(--border-color)',
-                    backgroundColor: 'var(--bg-card)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer'
-                  }}
+                  aria-label="Next month"
                 >
                   <ChevronRight size={16} />
                 </button>
               </div>
             </div>
 
-            {/* Days of week */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', textAlign: 'center', marginBottom: 8 }}>
+            <div className="cal-weekdays">
               {daysOfWeek.map((d) => (
-                <span key={d} style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-muted)' }}>
+                <span key={d} className="cal-weekday">
                   {d}
                 </span>
               ))}
             </div>
 
-            {/* Calendar grid */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 4, textAlign: 'center' }}>
-              {/* Prev month fill */}
+            <div className="cal-grid">
               {Array.from({ length: firstDayIndex }).map((_, i) => (
-                <div
-                  key={`prev-${i}`}
-                  style={{
-                    height: 38,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: 13,
-                    color: 'var(--text-muted)',
-                    opacity: 0.4
-                  }}
-                >
+                <span key={`prev-${i}`} className="cal-day outside" aria-hidden="true">
                   {prevMonthTotalDays - firstDayIndex + i + 1}
-                </div>
+                </span>
               ))}
 
-              {/* Current month days */}
               {Array.from({ length: totalDays }).map((_, i) => {
                 const day = i + 1;
                 const isSelected =
@@ -221,20 +154,9 @@ export const DatePickerModal: React.FC<DatePickerModalProps> = ({
                 return (
                   <button
                     key={`day-${day}`}
+                    type="button"
+                    className={`cal-day ${isSelected ? 'selected' : ''}`}
                     onClick={() => handleDateClick(day)}
-                    style={{
-                      height: 38,
-                      borderRadius: 19,
-                      border: 'none',
-                      backgroundColor: isSelected ? 'var(--primary)' : 'transparent',
-                      color: isSelected ? '#FFFFFF' : 'var(--text-primary)',
-                      fontWeight: isSelected ? 800 : 500,
-                      fontSize: 14,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      cursor: 'pointer'
-                    }}
                   >
                     {day}
                   </button>
@@ -243,37 +165,28 @@ export const DatePickerModal: React.FC<DatePickerModalProps> = ({
             </div>
           </div>
         ) : (
-          <div style={{ padding: '20px 0', textAlign: 'center' }}>
-            <label style={{ fontSize: 13, color: 'var(--text-secondary)', display: 'block', marginBottom: 8 }}>
-              Transaction Time
+          <div className="cal-time-panel">
+            <label className="field-label" style={{ display: 'block', marginBottom: 10 }}>
+              Transaction time
             </label>
             <input
               type="text"
+              className="cal-time-input"
               value={timeValue}
               onChange={(e) => setTimeValue(e.target.value)}
               placeholder="10:42 AM"
-              style={{
-                fontSize: 22,
-                fontWeight: 700,
-                textAlign: 'center',
-                padding: '12px 16px',
-                borderRadius: 14,
-                border: '1px solid var(--border-color)',
-                backgroundColor: 'var(--bg-input)',
-                color: 'var(--text-primary)',
-                width: 180
-              }}
             />
+            <p className="modal-sub" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, marginTop: 10 }}>
+              <Clock size={12} /> Use a format like 10:42 AM
+            </p>
           </div>
         )}
 
-        <button
-          className="btn-primary"
-          onClick={handleDone}
-          style={{ marginTop: 24 }}
-        >
-          Done
-        </button>
+        <div className="modal-actions">
+          <button type="button" className="btn-primary" onClick={handleDone} style={{ width: '100%' }}>
+            Done
+          </button>
+        </div>
       </div>
     </div>
   );

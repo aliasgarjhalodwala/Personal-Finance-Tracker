@@ -75,11 +75,11 @@ export const ExportModal: React.FC<ExportModalProps> = ({ onClose }) => {
 
         // PDF Header
         doc.setFontSize(20);
-        doc.setTextColor(21, 50, 41);
+        doc.setTextColor(217, 119, 87);
         doc.text('Personal Expense Tracker Report', 14, 22);
 
         doc.setFontSize(10);
-        doc.setTextColor(100, 116, 139);
+        doc.setTextColor(120, 114, 104);
         doc.text(`User: ${user?.name || 'Ali'} (${user?.email || ''})`, 14, 30);
         doc.text(`Generated on: ${new Date().toLocaleDateString('en-GB')} • Currency: ₹ INR`, 14, 36);
 
@@ -96,8 +96,8 @@ export const ExportModal: React.FC<ExportModalProps> = ({ onClose }) => {
           startY: 44,
           head: [['Date', 'Type', 'Title', 'Category', 'Method', 'Amount']],
           body: tableBody,
-          headStyles: { fillColor: [21, 50, 41], textColor: [255, 255, 255], fontStyle: 'bold' },
-          alternateRowStyles: { fillColor: [248, 250, 248] },
+          headStyles: { fillColor: [217, 119, 87], textColor: [255, 255, 255], fontStyle: 'bold' },
+          alternateRowStyles: { fillColor: [250, 247, 242] },
           styles: { fontSize: 9, cellPadding: 4 }
         });
 
@@ -113,105 +113,97 @@ export const ExportModal: React.FC<ExportModalProps> = ({ onClose }) => {
     }
   };
 
+  const formats = [
+    {
+      id: 'csv' as const,
+      name: 'CSV',
+      sub: 'Spreadsheet',
+      icon: FileSpreadsheet,
+      tint: 'var(--accent-income)',
+      tintBg: 'var(--accent-income-bg)'
+    },
+    {
+      id: 'pdf' as const,
+      name: 'PDF',
+      sub: 'Statement',
+      icon: FileText,
+      tint: 'var(--accent-danger)',
+      tintBg: 'var(--accent-danger-bg)'
+    },
+    {
+      id: 'json' as const,
+      name: 'JSON',
+      sub: 'Raw data',
+      icon: FileCode,
+      tint: 'var(--accent-info)',
+      tintBg: 'var(--accent-info-bg)'
+    }
+  ];
+
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="bottom-sheet" onClick={(e) => e.stopPropagation()}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-          <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>
-            Export Financial Data
-          </h2>
-          <button
-            onClick={onClose}
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: 16,
-              border: 'none',
-              backgroundColor: 'var(--bg-input)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer'
-            }}
-          >
+      <div
+        className="modal-content"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Export financial data"
+        onClick={(e) => e.stopPropagation()}
+        style={{ maxWidth: 460 }}
+      >
+        <div className="modal-head">
+          <div>
+            <h2 className="modal-title">Export your data</h2>
+            <p className="modal-sub">Take a copy of your transactions in the format you need.</p>
+          </div>
+          <button type="button" onClick={onClose} className="modal-close" aria-label="Close">
             <X size={16} />
           </button>
         </div>
 
-        {/* Format Selection Cards */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, marginBottom: 20 }}>
-          <div
-            onClick={() => setFormatType('csv')}
-            className="card card-interactive"
-            style={{
-              textAlign: 'center',
-              padding: 14,
-              cursor: 'pointer',
-              borderColor: formatType === 'csv' ? 'var(--primary)' : 'var(--border-subtle)',
-              backgroundColor: formatType === 'csv' ? 'var(--primary-light)' : 'var(--bg-card)'
-            }}
-          >
-            <FileSpreadsheet size={26} style={{ color: '#10B981', margin: '0 auto 6px auto' }} />
-            <span style={{ fontSize: 13, fontWeight: 700, display: 'block', color: 'var(--text-primary)' }}>CSV</span>
-            <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>Excel table</span>
-          </div>
-
-          <div
-            onClick={() => setFormatType('pdf')}
-            className="card card-interactive"
-            style={{
-              textAlign: 'center',
-              padding: 14,
-              cursor: 'pointer',
-              borderColor: formatType === 'pdf' ? 'var(--primary)' : 'var(--border-subtle)',
-              backgroundColor: formatType === 'pdf' ? 'var(--primary-light)' : 'var(--bg-card)'
-            }}
-          >
-            <FileText size={26} style={{ color: '#EF4444', margin: '0 auto 6px auto' }} />
-            <span style={{ fontSize: 13, fontWeight: 700, display: 'block', color: 'var(--text-primary)' }}>PDF</span>
-            <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>Statement</span>
-          </div>
-
-          <div
-            onClick={() => setFormatType('json')}
-            className="card card-interactive"
-            style={{
-              textAlign: 'center',
-              padding: 14,
-              cursor: 'pointer',
-              borderColor: formatType === 'json' ? 'var(--primary)' : 'var(--border-subtle)',
-              backgroundColor: formatType === 'json' ? 'var(--primary-light)' : 'var(--bg-card)'
-            }}
-          >
-            <FileCode size={26} style={{ color: '#3B82F6', margin: '0 auto 6px auto' }} />
-            <span style={{ fontSize: 13, fontWeight: 700, display: 'block', color: 'var(--text-primary)' }}>JSON</span>
-            <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>Raw data</span>
-          </div>
+        <div className="format-tiles">
+          {formats.map((f) => {
+            const Icon = f.icon;
+            const selected = formatType === f.id;
+            return (
+              <button
+                key={f.id}
+                type="button"
+                className={`format-tile ${selected ? 'selected' : ''}`}
+                onClick={() => setFormatType(f.id)}
+                aria-pressed={selected}
+              >
+                <span className="format-tile-icon" style={{ background: f.tintBg, color: f.tint }}>
+                  <Icon size={18} />
+                </span>
+                <span className="format-tile-name">{f.name}</span>
+                <span className="format-tile-sub">{f.sub}</span>
+              </button>
+            );
+          })}
         </div>
 
-        {/* Filter Selection */}
-        <div className="card" style={{ padding: '6px 16px', marginBottom: 20 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 0' }}>
-            <span style={{ fontSize: 14, color: 'var(--text-secondary)' }}>Include Transactions</span>
-            <select
-              value={selectedType}
-              onChange={(e) => setSelectedType(e.target.value as any)}
-              style={{ border: 'none', background: 'none', color: 'var(--primary)', fontWeight: 700, fontSize: 14, outline: 'none', cursor: 'pointer' }}
-            >
-              <option value="all">All (Income & Expenses)</option>
-              <option value="expense">Expenses Only</option>
-              <option value="income">Income Only</option>
-            </select>
-          </div>
+        <div className="select-row">
+          <span className="select-row-label">Include</span>
+          <select
+            className="select-control"
+            value={selectedType}
+            onChange={(e) => setSelectedType(e.target.value as any)}
+            aria-label="Transactions to include"
+          >
+            <option value="all">All transactions</option>
+            <option value="expense">Expenses only</option>
+            <option value="income">Income only</option>
+          </select>
         </div>
 
         <button
           className="btn-primary"
           onClick={handleExport}
           disabled={isExporting}
+          style={{ width: '100%' }}
         >
-          <Download size={18} />
-          <span>{isExporting ? 'Generating Report...' : `Download ${formatType.toUpperCase()}`}</span>
+          <Download size={17} />
+          <span>{isExporting ? 'Generating report…' : `Download ${formatType.toUpperCase()}`}</span>
         </button>
       </div>
     </div>

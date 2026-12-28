@@ -53,120 +53,80 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
     }
   };
 
+  const unreadCount = notifications.filter((n) => !n.read).length;
+
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="bottom-sheet" onClick={(e) => e.stopPropagation()} style={{ maxHeight: '80%' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>
-              Notifications
-            </h2>
-            {notifications.some((n) => !n.read) && (
-              <button
-                onClick={handleMarkAllRead}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  color: 'var(--primary)',
-                  fontSize: 12,
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 4
-                }}
-              >
+      <div
+        className="modal-content"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Notifications"
+        onClick={(e) => e.stopPropagation()}
+        style={{ maxWidth: 460, maxHeight: '82vh' }}
+      >
+        <div className="modal-head" style={{ marginBottom: 16 }}>
+          <div>
+            <h2 className="modal-title">Notifications</h2>
+            <p className="modal-sub">
+              {unreadCount > 0 ? `${unreadCount} unread update${unreadCount === 1 ? '' : 's'}` : 'You’re all caught up.'}
+            </p>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            {unreadCount > 0 && (
+              <button type="button" className="text-link" onClick={handleMarkAllRead}>
                 <CheckCheck size={14} />
                 <span>Mark all read</span>
               </button>
             )}
+            <button type="button" onClick={onClose} className="modal-close" aria-label="Close">
+              <X size={16} />
+            </button>
           </div>
-
-          <button
-            onClick={onClose}
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: 16,
-              border: 'none',
-              backgroundColor: 'var(--bg-input)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer'
-            }}
-          >
-            <X size={16} />
-          </button>
         </div>
 
-        {/* Notifications List */}
         {isLoading ? (
-          <div style={{ padding: '30px 0', textAlign: 'center', color: 'var(--text-muted)' }}>Loading...</div>
+          <div className="empty-note">Loading notifications…</div>
         ) : notifications.length === 0 ? (
-          <div style={{ padding: '40px 0', textAlign: 'center', color: 'var(--text-muted)' }}>
-            No notifications right now.
+          <div className="notif-empty">
+            <div className="notif-empty-icon">
+              <Bell size={21} />
+            </div>
+            <div style={{ fontWeight: 600, color: 'var(--text-primary)', fontSize: 14 }}>Nothing new</div>
+            <div style={{ marginTop: 3 }}>Budget alerts and updates will appear here.</div>
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div className="notif-list">
             {notifications.map((n) => {
               const isExceeded = n.type === 'budget_exceeded';
               const isWarning = n.type === 'budget_warning';
+              const tone = isExceeded ? 'danger' : isWarning ? 'warning' : 'info';
 
               return (
                 <div
                   key={n.id}
+                  className={`notif-row ${!n.read ? 'unread' : ''}`}
+                  role={!n.read ? 'button' : undefined}
+                  tabIndex={!n.read ? 0 : undefined}
                   onClick={() => !n.read && handleMarkRead(n.id)}
-                  className="card"
-                  style={{
-                    padding: 14,
-                    display: 'flex',
-                    alignItems: 'flex-start',
-                    gap: 12,
-                    cursor: !n.read ? 'pointer' : 'default',
-                    opacity: n.read ? 0.7 : 1,
-                    backgroundColor: !n.read ? 'var(--bg-card)' : 'var(--bg-card-subtle)',
-                    borderLeft: !n.read
-                      ? `4px solid ${isExceeded ? '#EF4444' : isWarning ? '#F59E0B' : 'var(--primary)'}`
-                      : '1px solid var(--border-subtle)'
+                  onKeyDown={(e) => {
+                    if (!n.read && (e.key === 'Enter' || e.key === ' ')) {
+                      e.preventDefault();
+                      handleMarkRead(n.id);
+                    }
                   }}
                 >
-                  <div
-                    style={{
-                      width: 36,
-                      height: 36,
-                      borderRadius: 18,
-                      backgroundColor: isExceeded
-                        ? '#FEF2F2'
-                        : isWarning
-                        ? '#FEF3C7'
-                        : 'var(--primary-light)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      color: isExceeded
-                        ? '#EF4444'
-                        : isWarning
-                        ? '#F59E0B'
-                        : 'var(--primary)',
-                      flexShrink: 0
-                    }}
-                  >
-                    {isExceeded || isWarning ? <AlertTriangle size={18} /> : <Info size={18} />}
-                  </div>
+                  <span className={`notif-icon ${tone}`}>
+                    {isExceeded || isWarning ? <AlertTriangle size={17} /> : <Info size={17} />}
+                  </span>
 
-                  <div style={{ flex: 1 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-primary)' }}>
-                        {n.title}
-                      </span>
-                      {!n.read && (
-                        <span style={{ width: 7, height: 7, borderRadius: '50%', backgroundColor: 'var(--primary)' }} />
-                      )}
+                  <div className="notif-body">
+                    <div className="notif-title-row">
+                      <span className="notif-title">{n.title}</span>
+                      {!n.read && <span className="notif-dot" />}
                     </div>
-                    <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 3, lineHeight: 1.4 }}>
-                      {n.message}
-                    </p>
+                    <p className="notif-msg">{n.message}</p>
                   </div>
                 </div>
               );

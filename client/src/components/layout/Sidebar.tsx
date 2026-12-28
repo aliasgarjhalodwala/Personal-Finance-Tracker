@@ -10,7 +10,8 @@ import {
   Plus,
   Sun,
   Moon,
-  Wallet
+  Wallet,
+  Sparkles
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
@@ -35,71 +36,45 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onClose
 }) => {
   const { user, logout } = useAuth();
-  const { theme, toggleTheme } = useTheme();
+  const { resolvedTheme, toggleTheme } = useTheme();
   const { currencySymbol } = useCurrency();
 
   const navItems = [
-    { id: 'dashboard' as NavTab, label: 'Dashboard', icon: LayoutDashboard },
+    { id: 'dashboard' as NavTab, label: 'Overview', icon: LayoutDashboard },
     { id: 'transactions' as NavTab, label: 'Transactions', icon: ReceiptText },
     { id: 'budgets' as NavTab, label: 'Budgets', icon: Landmark },
-    { id: 'insights' as NavTab, label: 'Analytics & Insights', icon: BarChart3 },
+    { id: 'insights' as NavTab, label: 'Insights', icon: BarChart3 },
     { id: 'categories' as NavTab, label: 'Categories', icon: Tag },
-    { id: 'profile' as NavTab, label: 'Profile & Settings', icon: User }
+    { id: 'profile' as NavTab, label: 'Settings', icon: User }
   ];
 
   return (
     <>
-      {/* Mobile backdrop */}
-      {isOpen && (
-        <div
-          onClick={onClose}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'rgba(0, 0, 0, 0.5)',
-            zIndex: 35
-          }}
-        />
-      )}
+      {isOpen && <div className="mobile-backdrop" onClick={onClose} aria-hidden="true" />}
 
-      <aside className={`sidebar ${isOpen ? 'open' : ''}`}>
-        {/* Brand Header */}
+      <aside className={`sidebar ${isOpen ? 'open' : ''}`} aria-label="Primary navigation">
         <div className="sidebar-header">
           <div className="sidebar-brand">
-            <div
-              style={{
-                width: 38,
-                height: 38,
-                borderRadius: 12,
-                backgroundColor: 'var(--primary)',
-                color: '#FFFFFF',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center'
-              }}
-            >
-              <Wallet size={20} strokeWidth={2.4} />
+            <div className="brand-mark">
+              <Wallet size={19} strokeWidth={2.3} />
             </div>
-            <div>
-              <div style={{ fontSize: 16, fontWeight: 800, lineHeight: 1.2 }}>Personal Finance</div>
-              <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--text-muted)' }}>Expense Tracker</div>
+            <div className="brand-copy">
+              <span className="brand-name">Personal Finance</span>
+              <span className="brand-tag">Private workspace</span>
             </div>
           </div>
         </div>
 
-        {/* Quick Action Button */}
-        <div style={{ padding: '16px 14px 4px 14px' }}>
-          <button
-            className="btn-primary"
-            onClick={onAddTransaction}
-            style={{ width: '100%', height: 42, fontSize: 13, gap: 6 }}
-          >
-            <Plus size={16} strokeWidth={2.5} />
-            <span>Add Transaction</span>
+        <div className="sidebar-add-wrap">
+          <button className="btn-primary sidebar-add-btn" onClick={onAddTransaction}>
+            <Plus size={16} strokeWidth={2.4} />
+            <span>New transaction</span>
+            <kbd>N</kbd>
           </button>
         </div>
 
-        {/* Navigation Links */}
+        <div className="sidebar-section-label">Workspace</div>
+
         <nav className="sidebar-nav">
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -112,88 +87,50 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   onTabChange(item.id);
                   if (onClose) onClose();
                 }}
+                aria-current={isActive ? 'page' : undefined}
               >
-                <Icon size={18} strokeWidth={isActive ? 2.4 : 2} />
+                <Icon size={17} strokeWidth={isActive ? 2.2 : 1.9} />
                 <span>{item.label}</span>
               </button>
             );
           })}
         </nav>
 
-        {/* User Card & Settings Footer */}
-        <div className="sidebar-footer">
-          {/* Theme & Currency Controls */}
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 4px' }}>
-            <button
-              onClick={toggleTheme}
-              style={{
-                background: 'none',
-                border: 'none',
-                color: 'var(--text-secondary)',
-                fontSize: 12,
-                fontWeight: 600,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 6,
-                cursor: 'pointer'
-              }}
-            >
-              {theme === 'dark' ? <Moon size={15} style={{ color: '#818CF8' }} /> : <Sun size={15} style={{ color: '#F59E0B' }} />}
-              <span style={{ textTransform: 'capitalize' }}>{theme} Mode</span>
-            </button>
+        <div className="sidebar-tip">
+          <div className="sidebar-tip-icon">
+            <Sparkles size={14} />
+          </div>
+          <div className="sidebar-tip-title">A calmer way to spend</div>
+          <div className="sidebar-tip-text">
+            Every rupee accounted for. Your data stays private in this workspace.
+          </div>
+        </div>
 
-            <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)' }}>
+        <div className="sidebar-footer">
+          <div className="sidebar-utilities">
+            <button className="theme-toggle" onClick={toggleTheme} title="Toggle appearance">
+              {resolvedTheme === 'dark' ? <Moon size={13} /> : <Sun size={13} />}
+              <span>{resolvedTheme === 'dark' ? 'Dark' : 'Light'} mode</span>
+            </button>
+            <span className="currency-pill">
               {currencySymbol} {user?.currency || 'INR'}
             </span>
           </div>
 
-          {/* User profile row */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 10,
-              padding: '8px 10px',
-              borderRadius: 'var(--radius-md)',
-              backgroundColor: 'var(--bg-card-subtle)'
-            }}
-          >
-            <div
-              style={{
-                width: 32,
-                height: 32,
-                borderRadius: 16,
-                backgroundColor: 'var(--primary)',
-                color: '#FFFFFF',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontSize: 13,
-                fontWeight: 700
-              }}
-            >
-              {user?.name?.charAt(0) || 'U'}
+          <div className="sidebar-user">
+            <div className="avatar avatar-sm">
+              {user?.avatar ? (
+                <img src={user.avatar} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              ) : (
+                user?.name?.charAt(0)?.toUpperCase() || 'U'
+              )}
             </div>
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 13, fontWeight: 700, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {user?.name || 'User'}
-              </div>
-              <div style={{ fontSize: 11, color: 'var(--text-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {user?.email || ''}
-              </div>
+            <div className="sidebar-user-info">
+              <div className="sidebar-user-name">{user?.name || 'User'}</div>
+              <div className="sidebar-user-email">{user?.email || ''}</div>
             </div>
-            <button
-              onClick={logout}
-              title="Log Out"
-              style={{
-                background: 'none',
-                border: 'none',
-                color: 'var(--text-muted)',
-                cursor: 'pointer',
-                padding: 4
-              }}
-            >
-              <LogOut size={16} />
+            <button className="icon-ghost" onClick={logout} title="Log out" aria-label="Log out">
+              <LogOut size={15} />
             </button>
           </div>
         </div>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Search, X, Calendar, Tag, CreditCard, Filter } from 'lucide-react';
+import { Search, X, ArrowUpRight } from 'lucide-react';
 import { Category, Transaction } from '../../types';
 import { transactionsApi } from '../../api/transactions';
 import { TransactionItem } from '../transactions/TransactionItem';
@@ -44,6 +44,14 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
     }
   };
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
   // Debounced search on typing
   useEffect(() => {
     if (!query && selectedType === 'all' && !selectedCategory && !selectedPaymentMethod) {
@@ -58,170 +66,101 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div
-        className="modal-dialog"
+        className="modal-dialog search-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Search transactions"
         onClick={(e) => e.stopPropagation()}
         style={{
           maxWidth: 600,
-          padding: '28px',
+          padding: '22px 24px',
           display: 'flex',
           flexDirection: 'column',
-          gap: 18
+          gap: 16
         }}
       >
-        {/* Search Header */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <div
-            style={{
-              flex: 1,
-              height: 46,
-              backgroundColor: 'var(--bg-input)',
-              borderRadius: 'var(--radius-md)',
-              border: '1px solid var(--border-color)',
-              display: 'flex',
-              alignItems: 'center',
-              padding: '0 14px',
-              gap: 10
-            }}
-          >
-            <Search size={18} style={{ color: 'var(--text-muted)' }} />
+        {/* Search header */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div className="search-field" style={{ flex: 1 }}>
+            <Search size={17} />
             <input
               autoFocus
               type="text"
-              placeholder="Search by merchant, note, or category..."
+              placeholder="Search by merchant, note, or category…"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              style={{
-                flex: 1,
-                border: 'none',
-                outline: 'none',
-                backgroundColor: 'transparent',
-                color: 'var(--text-primary)',
-                fontSize: 14,
-                fontWeight: 500
-              }}
             />
             {query && (
               <button
+                type="button"
                 onClick={() => setQuery('')}
-                style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}
+                className="icon-ghost"
+                style={{ padding: 2 }}
+                aria-label="Clear search"
               >
-                <X size={16} />
+                <X size={15} />
               </button>
             )}
           </div>
 
-          <button
-            onClick={onClose}
-            style={{
-              width: 36,
-              height: 36,
-              borderRadius: 18,
-              border: '1px solid var(--border-color)',
-              backgroundColor: 'var(--bg-input)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: 'var(--text-primary)',
-              cursor: 'pointer'
-            }}
-          >
+          <button type="button" onClick={onClose} className="modal-close" aria-label="Close">
             <X size={16} />
           </button>
         </div>
 
-        {/* Recent Searches */}
+        {/* Recent searches */}
         <div>
-          <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', display: 'block', marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.5 }}>
-            Recent Searches
-          </span>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <div className="modal-section-label">Try searching for</div>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             {recentSearches.map((term) => (
               <button
                 key={term}
+                type="button"
+                className="icon-group-pill"
+                style={{ background: 'var(--bg-input)', border: '1px solid var(--border-color)' }}
                 onClick={() => setQuery(term)}
-                style={{
-                  padding: '5px 12px',
-                  borderRadius: 16,
-                  border: '1px solid var(--border-color)',
-                  backgroundColor: 'var(--bg-card-subtle)',
-                  color: 'var(--text-secondary)',
-                  fontSize: 12,
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 6
-                }}
               >
-                <Search size={11} style={{ color: 'var(--text-muted)' }} />
-                <span>{term}</span>
+                {term}
               </button>
             ))}
           </div>
         </div>
 
-        {/* Filter Controls Row */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
+        {/* Filters */}
+        <div className="filter-grid">
           <select
+            className="select-control"
+            style={{ height: 38 }}
             value={selectedType}
             onChange={(e) => setSelectedType(e.target.value as any)}
-            style={{
-              height: 38,
-              padding: '0 10px',
-              borderRadius: 'var(--radius-md)',
-              border: '1px solid var(--border-color)',
-              backgroundColor: 'var(--bg-input)',
-              color: 'var(--text-primary)',
-              fontSize: 12,
-              fontWeight: 600,
-              outline: 'none',
-              cursor: 'pointer'
-            }}
+            aria-label="Filter by type"
           >
-            <option value="all">All Types</option>
+            <option value="all">All types</option>
             <option value="expense">Expense</option>
             <option value="income">Income</option>
           </select>
 
           <select
+            className="select-control"
+            style={{ height: 38 }}
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
-            style={{
-              height: 38,
-              padding: '0 10px',
-              borderRadius: 'var(--radius-md)',
-              border: '1px solid var(--border-color)',
-              backgroundColor: 'var(--bg-input)',
-              color: 'var(--text-primary)',
-              fontSize: 12,
-              fontWeight: 600,
-              outline: 'none',
-              cursor: 'pointer'
-            }}
+            aria-label="Filter by category"
           >
-            <option value="">All Categories</option>
+            <option value="">All categories</option>
             {categories.map((c) => (
               <option key={c.id} value={c.id}>{c.name}</option>
             ))}
           </select>
 
           <select
+            className="select-control"
+            style={{ height: 38 }}
             value={selectedPaymentMethod}
             onChange={(e) => setSelectedPaymentMethod(e.target.value)}
-            style={{
-              height: 38,
-              padding: '0 10px',
-              borderRadius: 'var(--radius-md)',
-              border: '1px solid var(--border-color)',
-              backgroundColor: 'var(--bg-input)',
-              color: 'var(--text-primary)',
-              fontSize: 12,
-              fontWeight: 600,
-              outline: 'none',
-              cursor: 'pointer'
-            }}
+            aria-label="Filter by payment method"
           >
-            <option value="">All Payment Methods</option>
+            <option value="">All methods</option>
             <option value="UPI">UPI</option>
             <option value="Card">Card</option>
             <option value="Cash">Cash</option>
@@ -229,19 +168,21 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
           </select>
         </div>
 
-        {/* Results Container */}
+        {/* Results */}
         {hasSearched && (
-          <div style={{ maxHeight: 260, overflowY: 'auto' }}>
-            <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--text-muted)', marginBottom: 8, textTransform: 'uppercase' }}>
-              Results ({results.length})
+          <div style={{ maxHeight: 320, overflowY: 'auto', margin: '0 -6px', padding: '0 6px' }}>
+            <div className="modal-section-label" style={{ marginTop: 2 }}>
+              {isLoading ? 'Searching…' : `Results (${results.length})`}
             </div>
 
-            {results.length === 0 ? (
-              <div style={{ textAlign: 'center', padding: '24px 0', color: 'var(--text-muted)', fontSize: 13 }}>
-                No matching transactions found.
+            {isLoading ? (
+              <div className="empty-note" style={{ padding: '26px 0' }}>Looking through your transactions…</div>
+            ) : results.length === 0 ? (
+              <div className="empty-note" style={{ padding: '26px 0' }}>
+                No matching transactions found. Try a different keyword or filter.
               </div>
             ) : (
-              <div className="card" style={{ padding: '2px 14px' }}>
+              <div className="tx-list">
                 {results.map((tx) => (
                   <TransactionItem
                     key={tx.id}
@@ -254,6 +195,12 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
                 ))}
               </div>
             )}
+          </div>
+        )}
+
+        {!hasSearched && (
+          <div className="empty-note" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, padding: '14px 0 6px', fontSize: 12 }}>
+            <ArrowUpRight size={13} /> Tip: press Esc or click outside to close
           </div>
         )}
       </div>

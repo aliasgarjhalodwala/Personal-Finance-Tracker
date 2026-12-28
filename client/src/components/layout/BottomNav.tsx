@@ -1,7 +1,6 @@
 import React from 'react';
-import { Home, ReceiptText, Plus, Landmark, BarChart3 } from 'lucide-react';
-
-export type NavTab = 'home' | 'transactions' | 'budgets' | 'insights' | 'profile';
+import { LayoutDashboard, ReceiptText, Plus, Landmark, BarChart3 } from 'lucide-react';
+import type { NavTab } from './Sidebar';
 
 interface BottomNavProps {
   activeTab: NavTab;
@@ -15,46 +14,42 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   onAddClick
 }) => {
   return (
-    <div className="bottom-nav">
+    <nav className="mobile-bottom-nav" aria-label="Mobile navigation">
       <button
-        className={`nav-item ${activeTab === 'home' ? 'active' : ''}`}
-        onClick={() => onTabChange('home')}
+        className={`mobile-nav-item ${activeTab === 'dashboard' ? 'active' : ''}`}
+        onClick={() => onTabChange('dashboard')}
       >
-        <Home size={22} strokeWidth={activeTab === 'home' ? 2.5 : 2} />
+        <LayoutDashboard size={19} strokeWidth={activeTab === 'dashboard' ? 2.4 : 1.9} />
         <span>Home</span>
       </button>
 
       <button
-        className={`nav-item ${activeTab === 'transactions' ? 'active' : ''}`}
+        className={`mobile-nav-item ${activeTab === 'transactions' ? 'active' : ''}`}
         onClick={() => onTabChange('transactions')}
       >
-        <ReceiptText size={22} strokeWidth={activeTab === 'transactions' ? 2.5 : 2} />
-        <span>Transactions</span>
+        <ReceiptText size={19} strokeWidth={activeTab === 'transactions' ? 2.4 : 1.9} />
+        <span>Activity</span>
+      </button>
+
+      <button className="mobile-nav-add" onClick={onAddClick} aria-label="Add transaction">
+        <Plus size={23} strokeWidth={2.5} />
       </button>
 
       <button
-        className="nav-add-btn"
-        onClick={onAddClick}
-        aria-label="Add transaction"
-      >
-        <Plus size={26} strokeWidth={2.8} />
-      </button>
-
-      <button
-        className={`nav-item ${activeTab === 'budgets' ? 'active' : ''}`}
+        className={`mobile-nav-item ${activeTab === 'budgets' ? 'active' : ''}`}
         onClick={() => onTabChange('budgets')}
       >
-        <Landmark size={22} strokeWidth={activeTab === 'budgets' ? 2.5 : 2} />
+        <Landmark size={19} strokeWidth={activeTab === 'budgets' ? 2.4 : 1.9} />
         <span>Budgets</span>
       </button>
 
       <button
-        className={`nav-item ${activeTab === 'insights' ? 'active' : ''}`}
+        className={`mobile-nav-item ${activeTab === 'insights' ? 'active' : ''}`}
         onClick={() => onTabChange('insights')}
       >
-        <BarChart3 size={22} strokeWidth={activeTab === 'insights' ? 2.5 : 2} />
+        <BarChart3 size={19} strokeWidth={activeTab === 'insights' ? 2.4 : 1.9} />
         <span>Insights</span>
       </button>
-    </div>
+    </nav>
   );
 };

@@ -10,67 +10,35 @@ interface SpendingBarChartProps {
 export const SpendingBarChart: React.FC<SpendingBarChartProps> = ({
   monthlyTrend,
   activeMonthKey,
-  height = 110
+  height = 120
 }) => {
-  const { format, fromMinor } = useCurrency();
-
-  const maxExpense = Math.max(...monthlyTrend.map((m) => m.expense), 100000); // at least ₹1000
+  const { format } = useCurrency();
+  const maxExpense = Math.max(...monthlyTrend.map((m) => m.expense), 100000);
 
   return (
-    <div style={{ width: '100%', marginTop: 8 }}>
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'flex-end',
-          justifyContent: 'space-between',
-          height,
-          padding: '0 4px',
-          gap: 8
-        }}
-      >
-        {monthlyTrend.map((item) => {
-          const isActive = activeMonthKey ? item.month === activeMonthKey : item === monthlyTrend[monthlyTrend.length - 1];
-          const barHeightPercent = Math.max(8, Math.round((item.expense / maxExpense) * 100));
+    <div className="bar-chart" style={{ height }}>
+      {monthlyTrend.map((item) => {
+        const isActive = activeMonthKey
+          ? item.month === activeMonthKey
+          : item === monthlyTrend[monthlyTrend.length - 1];
+        const barHeightPercent = Math.max(8, Math.round((item.expense / maxExpense) * 100));
 
-          return (
-            <div
-              key={item.month}
-              style={{
-                flex: 1,
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                height: '100%',
-                justifyContent: 'flex-end',
-                cursor: 'pointer'
-              }}
-              title={`${item.label}: ${format(item.expense)}`}
-            >
+        return (
+          <div
+            key={item.month}
+            className={`bar-col ${isActive ? 'is-active' : ''}`}
+            title={`${item.label}: ${format(item.expense)}`}
+          >
+            <div className="bar-track">
               <div
-                style={{
-                  width: '100%',
-                  maxWidth: 24,
-                  height: `${barHeightPercent}%`,
-                  borderRadius: 6,
-                  backgroundColor: isActive ? 'var(--primary)' : 'var(--border-color)',
-                  opacity: isActive ? 1 : 0.6,
-                  transition: 'all 0.3s cubic-bezier(0.16, 1, 0.3, 1)'
-                }}
+                className={`bar-fill ${isActive ? 'active' : ''}`}
+                style={{ height: `${barHeightPercent}%` }}
               />
-              <span
-                style={{
-                  fontSize: 11,
-                  fontWeight: isActive ? 700 : 500,
-                  color: isActive ? 'var(--text-primary)' : 'var(--text-muted)',
-                  marginTop: 6
-                }}
-              >
-                {item.label}
-              </span>
             </div>
-          );
-        })}
-      </div>
+            <span className="bar-label">{item.label}</span>
+          </div>
+        );
+      })}
     </div>
   );
 };

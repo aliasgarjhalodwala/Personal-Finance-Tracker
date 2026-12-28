@@ -1,8 +1,5 @@
 import React, { useState } from 'react';
-import {
-  ChevronDown,
-  TrendingUp
-} from 'lucide-react';
+import { TrendingUp, Wallet, BarChart3, PiggyBank, ArrowUpRight, ArrowDownLeft } from 'lucide-react';
 import { InsightsData } from '../types';
 import { useCurrency } from '../context/CurrencyContext';
 import { SpendingBarChart } from '../components/reports/SpendingBarChart';
@@ -11,7 +8,7 @@ import { formatMonthDisplay, getRecentMonths } from '../utils/date';
 
 interface InsightsScreenProps {
   insights: InsightsData | null;
-  activeMonth: string; // YYYY-MM
+  activeMonth: string;
   onMonthChange: (m: string) => void;
   onOpenSearch: () => void;
   isLoading?: boolean;
@@ -20,8 +17,7 @@ interface InsightsScreenProps {
 export const InsightsScreen: React.FC<InsightsScreenProps> = ({
   insights,
   activeMonth,
-  onMonthChange,
-  isLoading
+  onMonthChange
 }) => {
   const { format } = useCurrency();
   const [activeTab, setActiveTab] = useState<'spending' | 'income' | 'net_worth'>('spending');
@@ -39,198 +35,129 @@ export const InsightsScreen: React.FC<InsightsScreenProps> = ({
   const categoryBreakdown = insights?.categoryBreakdown || [];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      {/* Header & Month Selector */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-        <div>
-          <h1 style={{ fontSize: 22, fontWeight: 800, margin: 0, color: 'var(--text-primary)' }}>
-            Financial Insights
-          </h1>
-          <p style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 2 }}>
-            Statistical analytics and cash flow trends
-          </p>
+    <div className="page">
+      <div className="page-head">
+        <div className="page-head-main">
+          <div className="eyebrow">Analytics</div>
+          <h1 className="page-title">Insights</h1>
+          <p className="page-subtitle">Patterns, not spreadsheets. See how your money moves across the month.</p>
         </div>
 
-        <div style={{ position: 'relative' }}>
+        <div className="head-actions">
           <select
+            className="select-control"
+            style={{ width: 172 }}
             value={activeMonth}
             onChange={(e) => onMonthChange(e.target.value)}
-            style={{
-              appearance: 'none',
-              WebkitAppearance: 'none',
-              height: 38,
-              padding: '0 32px 0 14px',
-              borderRadius: 'var(--radius-md)',
-              border: '1px solid var(--border-color)',
-              backgroundColor: 'var(--bg-card)',
-              color: 'var(--text-primary)',
-              fontSize: 13,
-              fontWeight: 700,
-              cursor: 'pointer',
-              outline: 'none'
-            }}
+            aria-label="Insights month"
           >
             {monthOptions.map((m) => (
-              <option key={m} value={m}>
-                {formatMonthDisplay(m)}
-              </option>
+              <option key={m} value={m}>{formatMonthDisplay(m)}</option>
             ))}
           </select>
-          <ChevronDown
-            size={14}
-            style={{
-              position: 'absolute',
-              right: 10,
-              top: '50%',
-              transform: 'translateY(-50%)',
-              pointerEvents: 'none',
-              color: 'var(--text-secondary)'
-            }}
-          />
         </div>
       </div>
 
-      {/* Segmented Metric Switcher */}
-      <div
-        style={{
-          display: 'flex',
-          backgroundColor: 'var(--bg-input)',
-          borderRadius: 'var(--radius-md)',
-          padding: 3,
-          maxWidth: 400
-        }}
-      >
+      <div className="segmented" style={{ width: '100%', maxWidth: 420 }}>
         <button
+          className={`segmented-btn ${activeTab === 'spending' ? 'active' : ''}`}
           onClick={() => setActiveTab('spending')}
-          style={{
-            flex: 1,
-            height: 34,
-            borderRadius: 8,
-            border: 'none',
-            backgroundColor: activeTab === 'spending' ? 'var(--bg-card)' : 'transparent',
-            color: activeTab === 'spending' ? 'var(--text-primary)' : 'var(--text-secondary)',
-            fontWeight: 700,
-            fontSize: 12,
-            cursor: 'pointer',
-            boxShadow: activeTab === 'spending' ? 'var(--shadow-sm)' : 'none'
-          }}
         >
           Spending
         </button>
         <button
+          className={`segmented-btn ${activeTab === 'income' ? 'active' : ''}`}
           onClick={() => setActiveTab('income')}
-          style={{
-            flex: 1,
-            height: 34,
-            borderRadius: 8,
-            border: 'none',
-            backgroundColor: activeTab === 'income' ? 'var(--bg-card)' : 'transparent',
-            color: activeTab === 'income' ? 'var(--text-primary)' : 'var(--text-secondary)',
-            fontWeight: 700,
-            fontSize: 12,
-            cursor: 'pointer',
-            boxShadow: activeTab === 'income' ? 'var(--shadow-sm)' : 'none'
-          }}
         >
           Income
         </button>
         <button
+          className={`segmented-btn ${activeTab === 'net_worth' ? 'active' : ''}`}
           onClick={() => setActiveTab('net_worth')}
-          style={{
-            flex: 1,
-            height: 34,
-            borderRadius: 8,
-            border: 'none',
-            backgroundColor: activeTab === 'net_worth' ? 'var(--bg-card)' : 'transparent',
-            color: activeTab === 'net_worth' ? 'var(--text-primary)' : 'var(--text-secondary)',
-            fontWeight: 700,
-            fontSize: 12,
-            cursor: 'pointer',
-            boxShadow: activeTab === 'net_worth' ? 'var(--shadow-sm)' : 'none'
-          }}
         >
-          Net Cash Flow
+          Net cash flow
         </button>
       </div>
 
-      {/* KPI 4-Card Row */}
       <div className="grid-4">
-        <div className="card" style={{ padding: '16px' }}>
-          <span style={{ fontSize: 12, color: 'var(--text-secondary)', fontWeight: 600 }}>
-            {activeTab === 'spending' ? 'Total Expenditures' : activeTab === 'income' ? 'Total Inflow' : 'Net Surplus'}
-          </span>
-          <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-primary)', marginTop: 6 }}>
+        <div className="stat-card">
+          <div className="stat-top">
+            <span className="stat-label">
+              {activeTab === 'spending' ? 'Total spent' : activeTab === 'income' ? 'Total inflow' : 'Net surplus'}
+            </span>
+            <span className="stat-icon expense">
+              {activeTab === 'income' ? <ArrowUpRight size={14} /> : <ArrowDownLeft size={14} />}
+            </span>
+          </div>
+          <div className="stat-value">
             {format(activeTab === 'spending' ? totalSpending : activeTab === 'income' ? totalIncome : netWorth)}
           </div>
-          <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4, fontWeight: 500 }}>
-            Current billing period
-          </div>
+          <div className="stat-foot"><span>{formatMonthDisplay(activeMonth)}</span></div>
         </div>
 
-        <div className="card" style={{ padding: '16px' }}>
-          <span style={{ fontSize: 12, color: 'var(--text-secondary)', fontWeight: 600 }}>
-            Monthly Variance
-          </span>
-          <div style={{ fontSize: 22, fontWeight: 800, color: spendingChange <= 0 ? '#10B981' : '#EF4444', marginTop: 6 }}>
+        <div className="stat-card">
+          <div className="stat-top">
+            <span className="stat-label">Monthly variance</span>
+            <span className={`stat-icon ${spendingChange <= 0 ? 'income' : 'expense'}`}>
+              <TrendingUp size={14} />
+            </span>
+          </div>
+          <div className={`stat-value ${spendingChange <= 0 ? 'positive' : 'negative'}`}>
             {spendingChange <= 0 ? '↓' : '↑'} {Math.abs(spendingChange)}%
           </div>
-          <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4, fontWeight: 500 }}>
-            Month-on-month trend
-          </div>
+          <div className="stat-foot"><span>Month-on-month spending</span></div>
         </div>
 
-        <div className="card" style={{ padding: '16px' }}>
-          <span style={{ fontSize: 12, color: 'var(--text-secondary)', fontWeight: 600 }}>
-            Daily Average
-          </span>
-          <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-primary)', marginTop: 6 }}>
-            {format(avgDaily)}
+        <div className="stat-card">
+          <div className="stat-top">
+            <span className="stat-label">Daily average</span>
+            <span className="stat-icon budget"><BarChart3 size={14} /></span>
           </div>
-          <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4, fontWeight: 500 }}>
-            Per calendar day
-          </div>
+          <div className="stat-value">{format(avgDaily)}</div>
+          <div className="stat-foot"><span>Per calendar day</span></div>
         </div>
 
-        <div className="card" style={{ padding: '16px' }}>
-          <span style={{ fontSize: 12, color: 'var(--text-secondary)', fontWeight: 600 }}>
-            Savings Rate
-          </span>
-          <div style={{ fontSize: 22, fontWeight: 800, color: '#10B981', marginTop: 6 }}>
-            {savingsRate}%
+        <div className="stat-card">
+          <div className="stat-top">
+            <span className="stat-label">Savings rate</span>
+            <span className="stat-icon savings"><PiggyBank size={14} /></span>
           </div>
-          <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4, fontWeight: 500 }}>
-            Income retained
+          <div className="stat-value positive">{savingsRate}%</div>
+          <div className="stat-progress">
+            <span style={{ width: `${Math.min(100, Math.max(0, savingsRate))}%`, background: 'var(--accent-info)' }} />
           </div>
         </div>
       </div>
 
-      {/* Main Analysis Grid */}
       <div className="grid-main-side">
-        {/* Left: Cash Flow Trend Chart */}
-        <div className="card" style={{ padding: '20px' }}>
-          <h2 style={{ fontSize: 17, fontWeight: 800, margin: '0 0 16px 0', color: 'var(--text-primary)' }}>
-            Historical Inflow & Spending
-          </h2>
+        <div className="card section-card">
+          <div className="section-head">
+            <div>
+              <h2 className="section-title">Inflow & spending</h2>
+              <p className="section-sub">Your six-month cash flow history</p>
+            </div>
+            <span className="chip chip-neutral"><Wallet size={12} /> {formatMonthDisplay(activeMonth)}</span>
+          </div>
 
           {monthlyTrend.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '40px 0', color: 'var(--text-muted)', fontSize: 13 }}>
-              No historical data available yet.
-            </div>
+            <div className="empty-note">No historical data available yet.</div>
           ) : (
-            <SpendingBarChart monthlyTrend={monthlyTrend} activeMonthKey={activeMonth} height={160} />
+            <SpendingBarChart monthlyTrend={monthlyTrend} activeMonthKey={activeMonth} height={190} />
           )}
         </div>
 
-        {/* Right: Category Distribution */}
-        <div className="card" style={{ padding: '20px' }}>
-          <h2 style={{ fontSize: 17, fontWeight: 800, margin: '0 0 16px 0', color: 'var(--text-primary)' }}>
-            {activeTab === 'spending' ? 'Category Spending Breakdown' : 'Income Allocation'}
-          </h2>
-
-          {categoryBreakdown.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '40px 0', color: 'var(--text-muted)', fontSize: 13 }}>
-              No transactions recorded for this month.
+        <div className="card section-card">
+          <div className="section-head">
+            <div>
+              <h2 className="section-title">
+                {activeTab === 'income' ? 'Income sources' : 'Category breakdown'}
+              </h2>
+              <p className="section-sub">Share of total this month</p>
             </div>
+          </div>
+
+          {(activeTab === 'spending' ? categoryBreakdown : insights?.incomeBreakdown || []).length === 0 ? (
+            <div className="empty-note">No transactions recorded for this month.</div>
           ) : (
             <CategoryBreakdown
               categories={activeTab === 'spending' ? categoryBreakdown : (insights?.incomeBreakdown || [])}

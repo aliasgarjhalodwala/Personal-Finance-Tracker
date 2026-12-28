@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Lock } from 'lucide-react';
+import { X } from 'lucide-react';
 import { authApi } from '../../api/auth';
 import { useToast } from '../../context/ToastContext';
 
@@ -39,107 +39,73 @@ export const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({ onClos
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="bottom-sheet" onClick={(e) => e.stopPropagation()}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-          <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>
-            Change Password
-          </h2>
-          <button
-            onClick={onClose}
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: 16,
-              border: 'none',
-              backgroundColor: 'var(--bg-input)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer'
-            }}
-          >
+      <div
+        className="modal-content"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Change password"
+        onClick={(e) => e.stopPropagation()}
+        style={{ maxWidth: 440 }}
+      >
+        <div className="modal-head">
+          <div>
+            <h2 className="modal-title">Change password</h2>
+            <p className="modal-sub">Choose something memorable and at least 6 characters long.</p>
+          </div>
+          <button type="button" onClick={onClose} className="modal-close" aria-label="Close">
             <X size={16} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div>
-            <label style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)', display: 'block', marginBottom: 6 }}>
-              Current Password
-            </label>
+        <form onSubmit={handleSubmit} className="form-stack">
+          <div className="field">
+            <label className="field-label" htmlFor="current-password">Current password</label>
             <input
+              id="current-password"
+              className="input"
               type="password"
+              autoComplete="current-password"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              style={{
-                width: '100%',
-                height: 48,
-                borderRadius: 14,
-                border: '1px solid var(--border-color)',
-                backgroundColor: 'var(--bg-card)',
-                color: 'var(--text-primary)',
-                padding: '0 14px',
-                fontSize: 15,
-                outline: 'none'
-              }}
               required
             />
           </div>
 
-          <div>
-            <label style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)', display: 'block', marginBottom: 6 }}>
-              New Password (min 6 chars)
-            </label>
+          <div className="field">
+            <label className="field-label" htmlFor="new-password">New password</label>
             <input
+              id="new-password"
+              className="input"
               type="password"
+              autoComplete="new-password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              style={{
-                width: '100%',
-                height: 48,
-                borderRadius: 14,
-                border: '1px solid var(--border-color)',
-                backgroundColor: 'var(--bg-card)',
-                color: 'var(--text-primary)',
-                padding: '0 14px',
-                fontSize: 15,
-                outline: 'none'
-              }}
+              placeholder="At least 6 characters"
               required
             />
           </div>
 
-          <div>
-            <label style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)', display: 'block', marginBottom: 6 }}>
-              Confirm New Password
-            </label>
+          <div className="field">
+            <label className="field-label" htmlFor="confirm-password">Confirm new password</label>
             <input
+              id="confirm-password"
+              className="input"
               type="password"
+              autoComplete="new-password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              style={{
-                width: '100%',
-                height: 48,
-                borderRadius: 14,
-                border: '1px solid var(--border-color)',
-                backgroundColor: 'var(--bg-card)',
-                color: 'var(--text-primary)',
-                padding: '0 14px',
-                fontSize: 15,
-                outline: 'none'
-              }}
               required
             />
           </div>
 
-          <button
-            type="submit"
-            className="btn-primary"
-            disabled={isSubmitting}
-            style={{ marginTop: 10 }}
-          >
-            {isSubmitting ? 'Updating...' : 'Update Password'}
-          </button>
+          <div className="modal-actions" style={{ marginTop: 4 }}>
+            <button type="button" className="btn-secondary" onClick={onClose}>
+              Cancel
+            </button>
+            <button type="submit" className="btn-primary" disabled={isSubmitting}>
+              {isSubmitting ? 'Updating…' : 'Update password'}
+            </button>
+          </div>
         </form>
       </div>
     </div>

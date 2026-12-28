@@ -42,6 +42,7 @@ export const App: React.FC = () => {
 
   // Active Modals
   const [showAddTransaction, setShowAddTransaction] = useState(false);
+  const [addTransactionType, setAddTransactionType] = useState<'expense' | 'income'>('expense');
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null);
   const [selectedTransactionDetail, setSelectedTransactionDetail] = useState<Transaction | null>(null);
   const [showSearchModal, setShowSearchModal] = useState(false);
@@ -172,6 +173,17 @@ export const App: React.FC = () => {
     }
   };
 
+  const handleUpdateCategory = async (id: string, updates: Partial<Category>) => {
+    try {
+      const updated = await categoriesApi.update(id, updates);
+      setCategories((prev) => prev.map(c => c.id === id ? { ...c, ...updated } : c));
+      success(`Category updated!`);
+      await loadData();
+    } catch (err: any) {
+      error(err.message || 'Failed to update category');
+    }
+  };
+
   const handleDeleteCategory = async (id: string) => {
     try {
       await categoriesApi.delete(id);
@@ -185,35 +197,11 @@ export const App: React.FC = () => {
 
   if (isAuthLoading) {
     return (
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          height: '100vh',
-          backgroundColor: 'var(--bg-app)',
-          gap: 16
-        }}
-      >
-        <div
-          style={{
-            width: 52,
-            height: 52,
-            borderRadius: 16,
-            backgroundColor: 'var(--primary)',
-            color: '#FFFFFF',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: 'var(--shadow-md)'
-          }}
-        >
-          <Wallet size={26} strokeWidth={2.4} />
+      <div className="boot-screen">
+        <div className="boot-mark">
+          <Wallet size={26} strokeWidth={2.3} />
         </div>
-        <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--text-secondary)' }}>
-          Loading Financial Portal...
-        </div>
+        <div className="boot-text">Opening your workspace…</div>
       </div>
     );
   }
@@ -228,6 +216,7 @@ export const App: React.FC = () => {
       onTabChange={(tab) => setActiveTab(tab)}
       onAddTransaction={() => {
         setEditingTransaction(null);
+        setAddTransactionType('expense');
         setShowAddTransaction(true);
       }}
       onOpenSearch={() => setShowSearchModal(true)}
@@ -245,6 +234,11 @@ export const App: React.FC = () => {
           onSelectTransaction={(tx) => setSelectedTransactionDetail(tx)}
           onBalanceCardClick={() => setActiveTab('insights')}
           onNavigateTab={(tab) => setActiveTab(tab)}
+          onAddTransaction={(type) => {
+            setEditingTransaction(null);
+            setAddTransactionType(type);
+            setShowAddTransaction(true);
+          }}
           isLoading={isLoadingData}
         />
       )}
@@ -256,6 +250,7 @@ export const App: React.FC = () => {
           onOpenSearch={() => setShowSearchModal(true)}
           onAddNew={() => {
             setEditingTransaction(null);
+            setAddTransactionType('expense');
             setShowAddTransaction(true);
           }}
           isLoading={isLoadingData}
@@ -290,6 +285,7 @@ export const App: React.FC = () => {
           categories={categories}
           transactions={transactions}
           onCreateCategory={handleCreateCustomCategory}
+          onUpdateCategory={handleUpdateCategory}
           onDeleteCategory={handleDeleteCategory}
           isLoading={isLoadingData}
         />
@@ -304,9 +300,11 @@ export const App: React.FC = () => {
         <AddTransactionModal
           categories={categories}
           initialData={editingTransaction}
+          initialType={addTransactionType}
           onClose={() => {
             setShowAddTransaction(false);
             setEditingTransaction(null);
+            setAddTransactionType('expense');
           }}
           onSave={handleSaveTransaction}
           onCreateCustomCategory={handleCreateCustomCategory}

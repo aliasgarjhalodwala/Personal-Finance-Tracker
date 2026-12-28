@@ -17,70 +17,23 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   icon
 }) => {
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        textAlign: 'center',
-        padding: '60px 20px',
-        height: '100%',
-        minHeight: 400
-      }}
-    >
-      {/* Illustrated Document Icon (Screen 10) */}
-      <div
-        style={{
-          width: 120,
-          height: 120,
-          borderRadius: 24,
-          backgroundColor: 'var(--bg-input)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          position: 'relative',
-          marginBottom: 28
-        }}
-      >
+    <div className="empty-state">
+      <div className="empty-state-art">
         {icon || (
           <>
-            <FileText size={56} style={{ color: '#94A3B8', strokeWidth: 1.5 }} />
-            <div
-              style={{
-                position: 'absolute',
-                bottom: 24,
-                right: 24,
-                width: 36,
-                height: 36,
-                borderRadius: '50%',
-                backgroundColor: 'var(--bg-card)',
-                boxShadow: '0 4px 8px rgba(0,0,0,0.1)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#3B82F6'
-              }}
-            >
-              <Search size={18} strokeWidth={2.5} />
+            <FileText size={42} style={{ color: 'var(--text-muted)', strokeWidth: 1.5 }} />
+            <div className="empty-state-badge">
+              <Search size={15} strokeWidth={2.4} />
             </div>
           </>
         )}
       </div>
 
-      <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 8, color: 'var(--text-primary)' }}>
-        {title}
-      </h2>
-      <p style={{ fontSize: 14, color: 'var(--text-secondary)', maxWidth: 260, lineHeight: 1.5, marginBottom: 32 }}>
-        {description}
-      </p>
+      <h2 className="empty-state-title">{title}</h2>
+      <p className="empty-state-text">{description}</p>
 
       {onAction && (
-        <button
-          className="btn-primary"
-          onClick={onAction}
-          style={{ maxWidth: 220 }}
-        >
+        <button className="btn-primary" onClick={onAction} style={{ minWidth: 180 }}>
           {buttonText}
         </button>
       )}

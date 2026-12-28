@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
-import { X, Trash2 } from 'lucide-react';
+import { X, Trash2, CalendarRange } from 'lucide-react';
 import { Budget, Category } from '../../types';
 import { useCurrency } from '../../context/CurrencyContext';
-import { CategoryIcon } from '../ui/CategoryIcon';
 
 interface AddBudgetModalProps {
   categories: Category[];
@@ -87,51 +86,37 @@ export const AddBudgetModal: React.FC<AddBudgetModalProps> = ({
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="bottom-sheet" onClick={(e) => e.stopPropagation()}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-          <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>
-            {initialBudget ? 'Edit Budget' : 'Add Monthly Budget'}
-          </h2>
-          <button
-            onClick={onClose}
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: 16,
-              border: 'none',
-              backgroundColor: 'var(--bg-input)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer'
-            }}
-          >
+      <div
+        className="modal-content"
+        role="dialog"
+        aria-modal="true"
+        aria-label={initialBudget ? 'Edit budget' : 'Add monthly budget'}
+        onClick={(e) => e.stopPropagation()}
+        style={{ maxWidth: 460 }}
+      >
+        <div className="modal-head">
+          <div>
+            <h2 className="modal-title">{initialBudget ? 'Edit budget' : 'New monthly budget'}</h2>
+            <p className="modal-sub">
+              <CalendarRange size={12} style={{ verticalAlign: '-2px', marginRight: 4 }} />
+              {activeMonth} · Set a gentle limit for one category.
+            </p>
+          </div>
+          <button type="button" onClick={onClose} className="modal-close" aria-label="Close">
             <X size={16} />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          {/* Category Selector */}
-          <div>
-            <label style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)', display: 'block', marginBottom: 8 }}>
-              Category
-            </label>
+        <form onSubmit={handleSubmit} className="form-stack">
+          <div className="field">
+            <label className="field-label" htmlFor="budget-category">Category</label>
             <select
+              id="budget-category"
+              className="select-control"
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
               disabled={Boolean(initialBudget)}
-              style={{
-                width: '100%',
-                height: 48,
-                borderRadius: 14,
-                border: '1px solid var(--border-color)',
-                backgroundColor: 'var(--bg-card)',
-                color: 'var(--text-primary)',
-                padding: '0 14px',
-                fontSize: 15,
-                fontWeight: 600,
-                outline: 'none'
-              }}
+              style={{ height: 42 }}
             >
               {expenseCategories.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -141,88 +126,65 @@ export const AddBudgetModal: React.FC<AddBudgetModalProps> = ({
             </select>
           </div>
 
-          {/* Amount Input */}
-          <div>
-            <label style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)', display: 'block', marginBottom: 8 }}>
-              Budget Limit ({currencySymbol})
+          <div className="field">
+            <label className="field-label" htmlFor="budget-amount">
+              Budget limit ({currencySymbol})
             </label>
             <input
+              id="budget-amount"
+              className="input"
               type="number"
               min="1"
               step="1"
               value={amountStr}
               onChange={(e) => setAmountStr(e.target.value)}
               placeholder="e.g. 4000"
-              style={{
-                width: '100%',
-                height: 48,
-                borderRadius: 14,
-                border: '1px solid var(--border-color)',
-                backgroundColor: 'var(--bg-card)',
-                color: 'var(--text-primary)',
-                padding: '0 14px',
-                fontSize: 16,
-                fontWeight: 700,
-                outline: 'none'
-              }}
               required
             />
           </div>
 
-          {/* Alert Threshold Slider */}
-          <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-              <label style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)' }}>
-                Warning Notification Threshold
+          <div className="field">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <label className="field-label" htmlFor="budget-threshold">
+                Alert threshold
               </label>
-              <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--primary)' }}>
-                {alertThreshold}%
-              </span>
+              <span className="chip chip-accent">{alertThreshold}%</span>
             </div>
             <input
+              id="budget-threshold"
               type="range"
               min="50"
               max="95"
               step="5"
               value={alertThreshold}
               onChange={(e) => setAlertThreshold(Number(e.target.value))}
-              style={{ width: '100%', accentColor: 'var(--primary)' }}
+              style={{ width: '100%', accentColor: 'var(--primary)', cursor: 'pointer' }}
             />
-            <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-              Get alerted before you exceed your category budget
+            <span style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>
+              We’ll nudge you before you cross this share of the budget.
             </span>
           </div>
 
-          <div style={{ display: 'flex', gap: 10, marginTop: 12 }}>
+          <div className="split-actions">
             {initialBudget && onDelete && (
               <button
                 type="button"
+                className="icon-danger-btn"
                 onClick={handleDelete}
                 disabled={isDeleting}
-                style={{
-                  width: 50,
-                  height: 50,
-                  borderRadius: 16,
-                  border: '1px solid #FCA5A5',
-                  backgroundColor: '#FEF2F2',
-                  color: '#EF4444',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer'
-                }}
+                title="Delete budget"
+                aria-label="Delete budget"
               >
-                <Trash2 size={18} />
+                <Trash2 size={17} />
               </button>
             )}
 
             <button
               type="submit"
-              className="btn-primary"
+              className="btn-primary grow"
               disabled={isSaving || isDeleting}
-              style={{ flex: 1 }}
             >
-              {isSaving ? 'Saving...' : initialBudget ? 'Update Budget' : 'Create Budget'}
+              {isSaving ? 'Saving…' : initialBudget ? 'Update budget' : 'Create budget'}
             </button>
           </div>
         </form>

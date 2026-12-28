@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Sidebar, NavTab } from './Sidebar';
 import { TopNavbar } from './TopNavbar';
 import { BottomNav } from './BottomNav';
@@ -23,10 +23,14 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
   children
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const mainRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (mainRef.current) mainRef.current.scrollTop = 0;
+  }, [activeTab]);
 
   return (
     <div className="app-container">
-      {/* Sidebar for Desktop */}
       <Sidebar
         activeTab={activeTab}
         onTabChange={onTabChange}
@@ -36,20 +40,27 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
         unreadCount={unreadCount}
       />
 
-      {/* Main Content Area */}
-      <div className="main-wrapper">
+      <div className="main-wrapper" ref={mainRef}>
         <TopNavbar
+          activeTab={activeTab}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           onOpenSearch={onOpenSearch}
           onOpenNotifications={onOpenNotifications}
           onAddTransaction={onAddTransaction}
+          onOpenProfile={() => onTabChange('profile')}
           unreadCount={unreadCount}
         />
 
-        <main className="page-content">
+        <main className="page-content" key={activeTab}>
           {children}
         </main>
       </div>
+
+      <BottomNav
+        activeTab={activeTab}
+        onTabChange={onTabChange}
+        onAddClick={onAddTransaction}
+      />
     </div>
   );
 };

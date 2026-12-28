@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { X, StickyNote } from 'lucide-react';
 
 interface NotesModalProps {
   initialNotes: string;
@@ -21,78 +21,51 @@ export const NotesModal: React.FC<NotesModalProps> = ({
   };
 
   return (
-    <div className="modal-overlay" style={{ justifyContent: 'flex-start', padding: 0 }}>
+    <div className="modal-overlay" onClick={onClose}>
       <div
-        style={{
-          width: '100%',
-          height: '100%',
-          backgroundColor: 'var(--bg-app)',
-          display: 'flex',
-          flexDirection: 'column',
-          padding: '20px'
-        }}
+        className="modal-content"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Transaction note"
+        onClick={(e) => e.stopPropagation()}
+        style={{ maxWidth: 460 }}
       >
-        {/* Navigation Bar (Screen 13) */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
-          <button
-            onClick={onClose}
-            style={{
-              width: 40,
-              height: 40,
-              borderRadius: 20,
-              border: '1px solid var(--border-color)',
-              backgroundColor: 'var(--bg-card)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: 'var(--text-primary)',
-              cursor: 'pointer'
-            }}
-          >
-            <ArrowLeft size={18} />
-          </button>
-
-          <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0, color: 'var(--text-primary)' }}>Notes</h2>
-
-          <button
-            onClick={handleDone}
-            style={{
-              background: 'none',
-              border: 'none',
-              color: 'var(--primary)',
-              fontWeight: 700,
-              fontSize: 15,
-              cursor: 'pointer'
-            }}
-          >
-            Done
+        <div className="modal-head">
+          <div>
+            <h2 className="modal-title">Add a note</h2>
+            <p className="modal-sub">A little context for future you.</p>
+          </div>
+          <button type="button" onClick={onClose} className="modal-close" aria-label="Close">
+            <X size={16} />
           </button>
         </div>
 
-        {/* Notes Textarea & Character Counter */}
-        <div className="card" style={{ flex: 1, display: 'flex', flexDirection: 'column', padding: 18 }}>
+        <div className="notes-editor">
           <textarea
             autoFocus
             value={notes}
             maxLength={maxLength}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="Add a note (e.g. Morning coffee with team at Starbucks)..."
-            style={{
-              flex: 1,
-              width: '100%',
-              border: 'none',
-              outline: 'none',
-              resize: 'none',
-              fontFamily: 'var(--font-main)',
-              fontSize: 15,
-              lineHeight: 1.6,
-              backgroundColor: 'transparent',
-              color: 'var(--text-primary)'
-            }}
+            placeholder="e.g. Morning coffee with the team at Blue Tokai…"
           />
-          <div style={{ textAlign: 'right', fontSize: 12, color: 'var(--text-muted)', marginTop: 8 }}>
-            {notes.length}/{maxLength}
+          <div className="notes-editor-foot">
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+              <StickyNote size={12} />
+              Optional
+            </span>
+            <span>
+              {notes.length}/{maxLength}
+            </span>
           </div>
+        </div>
+
+        <div className="modal-actions">
+          <button type="button" className="btn-secondary" onClick={onClose}>
+            Cancel
+          </button>
+          <button type="button" className="btn-primary" onClick={handleDone}>
+            Save note
+          </button>
         </div>
       </div>
     </div>

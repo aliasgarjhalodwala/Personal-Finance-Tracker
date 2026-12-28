@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Wallet, Lock, Mail, User as UserIcon, ArrowRight, Eye, EyeOff } from 'lucide-react';
+import { Wallet, Lock, Mail, User as UserIcon, ArrowRight, Eye, EyeOff, Sparkles, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { authApi } from '../api/auth';
@@ -40,188 +40,130 @@ export const AuthScreen: React.FC = () => {
     }
   };
 
-  return (
-    <div
-      style={{
-        minHeight: '100vh',
-        width: '100%',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '24px',
-        backgroundColor: 'var(--bg-app)'
-      }}
-    >
-      <div
-        style={{
-          width: '100%',
-          maxWidth: 440,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 24
-        }}
-      >
-        {/* Brand Header */}
-        <div style={{ textAlign: 'center' }}>
-          <div
-            style={{
-              width: 56,
-              height: 56,
-              borderRadius: 18,
-              backgroundColor: 'var(--primary)',
-              color: '#FFFFFF',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              margin: '0 auto 16px auto',
-              boxShadow: 'var(--shadow-md)'
-            }}
-          >
-            <Wallet size={28} strokeWidth={2.4} />
-          </div>
+  const formTitle =
+    mode === 'login' ? 'Welcome back.' : mode === 'register' ? 'Create your space.' : 'Reset your password.';
 
-          <h1 style={{ fontSize: 24, fontWeight: 800, color: 'var(--text-primary)', letterSpacing: -0.5 }}>
-            Personal Expense Tracker
+  const formSubtitle =
+    mode === 'login'
+      ? 'Sign in to pick up where you left off.'
+      : mode === 'register'
+      ? 'Start seeing your income, spending and savings in one calm place.'
+      : 'Enter your email and we’ll send reset instructions.';
+
+  return (
+    <div className="auth-page">
+      {/* Editorial brand panel */}
+      <aside className="auth-showcase">
+        <div className="auth-brand">
+          <div className="brand-mark">
+            <Wallet size={19} strokeWidth={2.3} />
+          </div>
+          <span>Personal Finance</span>
+        </div>
+
+        <div className="auth-showcase-body">
+          <div className="auth-kicker">
+            <Sparkles size={13} />
+            A calmer money workspace
+          </div>
+          <h1 className="auth-headline">
+            Money, in focus.
+            <em>Life, in balance.</em>
           </h1>
-          <p style={{ fontSize: 14, color: 'var(--text-secondary)', marginTop: 4 }}>
-            {mode === 'login'
-              ? 'Sign in to access your financial dashboard'
-              : mode === 'register'
-              ? 'Create a secure account to track income, expenses, and budgets'
-              : 'Enter your email to receive password reset instructions'}
+          <p className="auth-sub">
+            Track spending, shape budgets and understand your habits — with the quiet clarity of a well-kept notebook.
           </p>
         </div>
 
-        {/* Authentication Card */}
-        <div className="card" style={{ padding: '32px 28px', boxShadow: 'var(--shadow-lg)' }}>
-          <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+        <div className="auth-preview">
+          <div>
+            <div className="auth-preview-label">This month’s balance</div>
+            <div className="auth-preview-value">₹96,476.50</div>
+          </div>
+          <span className="auth-preview-chip">↑ 2.46%</span>
+        </div>
+      </aside>
+
+      {/* Form panel */}
+      <main className="auth-form-side">
+        <div className="auth-form-wrap">
+          <div className="auth-mobile-brand">
+            <div className="brand-mark">
+              <Wallet size={19} strokeWidth={2.3} />
+            </div>
+            <span>Personal Finance</span>
+          </div>
+
+          <h2 className="auth-form-title">{formTitle}</h2>
+          <p className="auth-form-sub">{formSubtitle}</p>
+
+          <form className="auth-form" onSubmit={handleSubmit}>
             {mode === 'register' && (
-              <div>
-                <label style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)', display: 'block', marginBottom: 6 }}>
-                  Full Name
-                </label>
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 10,
-                    height: 46,
-                    borderRadius: 'var(--radius-md)',
-                    border: '1px solid var(--border-color)',
-                    backgroundColor: 'var(--bg-input)',
-                    padding: '0 14px'
-                  }}
-                >
-                  <UserIcon size={18} style={{ color: 'var(--text-muted)' }} />
+              <div className="auth-input-group">
+                <label className="field-label" htmlFor="auth-name">Full name</label>
+                <div className="auth-input-wrap">
+                  <UserIcon size={17} />
                   <input
+                    id="auth-name"
                     type="text"
                     placeholder="e.g. Ali Khan"
+                    autoComplete="name"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    style={{
-                      flex: 1,
-                      border: 'none',
-                      outline: 'none',
-                      backgroundColor: 'transparent',
-                      fontSize: 14,
-                      color: 'var(--text-primary)'
-                    }}
                     required
                   />
                 </div>
               </div>
             )}
 
-            <div>
-              <label style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)', display: 'block', marginBottom: 6 }}>
-                Email Address
-              </label>
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 10,
-                  height: 46,
-                  borderRadius: 'var(--radius-md)',
-                  border: '1px solid var(--border-color)',
-                  backgroundColor: 'var(--bg-input)',
-                  padding: '0 14px'
-                }}
-              >
-                <Mail size={18} style={{ color: 'var(--text-muted)' }} />
+            <div className="auth-input-group">
+              <label className="field-label" htmlFor="auth-email">Email address</label>
+              <div className="auth-input-wrap">
+                <Mail size={17} />
                 <input
+                  id="auth-email"
                   type="email"
                   placeholder="name@example.com"
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  style={{
-                    flex: 1,
-                    border: 'none',
-                    outline: 'none',
-                    backgroundColor: 'transparent',
-                    fontSize: 14,
-                    color: 'var(--text-primary)'
-                  }}
                   required
                 />
               </div>
             </div>
 
             {mode !== 'forgot' && (
-              <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                  <label style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-secondary)' }}>
-                    Password
-                  </label>
+              <div className="auth-input-group">
+                <div className="auth-input-label-row">
+                  <label className="field-label" htmlFor="auth-password">Password</label>
                   {mode === 'login' && (
                     <button
                       type="button"
                       onClick={() => setMode('forgot')}
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        color: 'var(--primary)',
-                        fontSize: 12,
-                        fontWeight: 600,
-                        cursor: 'pointer'
-                      }}
+                      className="text-link"
+                      style={{ fontSize: 12, padding: 0 }}
                     >
                       Forgot password?
                     </button>
                   )}
                 </div>
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 10,
-                    height: 46,
-                    borderRadius: 'var(--radius-md)',
-                    border: '1px solid var(--border-color)',
-                    backgroundColor: 'var(--bg-input)',
-                    padding: '0 14px'
-                  }}
-                >
-                  <Lock size={18} style={{ color: 'var(--text-muted)' }} />
+                <div className="auth-input-wrap">
+                  <Lock size={17} />
                   <input
+                    id="auth-password"
                     type={showPassword ? 'text' : 'password'}
                     placeholder="••••••••"
+                    autoComplete={mode === 'register' ? 'new-password' : 'current-password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    style={{
-                      flex: 1,
-                      border: 'none',
-                      outline: 'none',
-                      backgroundColor: 'transparent',
-                      fontSize: 14,
-                      color: 'var(--text-primary)'
-                    }}
                     required
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: 2 }}
+                    className="icon-ghost"
+                    style={{ padding: 2 }}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
@@ -231,63 +173,53 @@ export const AuthScreen: React.FC = () => {
 
             <button
               type="submit"
-              className="btn-primary"
+              className="btn-primary auth-submit"
               disabled={isSubmitting}
-              style={{ width: '100%', height: 46, marginTop: 6 }}
             >
               <span>
                 {isSubmitting
-                  ? 'Authenticating...'
+                  ? 'Just a moment…'
                   : mode === 'login'
-                  ? 'Sign In'
+                  ? 'Sign in'
                   : mode === 'register'
-                  ? 'Create Account'
-                  : 'Send Reset Link'}
+                  ? 'Create account'
+                  : 'Send reset link'}
               </span>
-              <ArrowRight size={18} />
+              <ArrowRight size={17} />
             </button>
           </form>
 
-          {/* Mode Switcher */}
-          <div style={{ textAlign: 'center', marginTop: 24, fontSize: 13, color: 'var(--text-secondary)' }}>
+          <div className="auth-switch">
             {mode === 'login' ? (
               <>
-                Don't have an account?{' '}
-                <button
-                  type="button"
-                  onClick={() => setMode('register')}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    color: 'var(--primary)',
-                    fontWeight: 700,
-                    cursor: 'pointer'
-                  }}
-                >
-                  Create one now
+                New to Personal Finance?
+                <button type="button" onClick={() => setMode('register')}>
+                  Create an account
+                </button>
+              </>
+            ) : mode === 'forgot' ? (
+              <>
+                Remembered it?
+                <button type="button" onClick={() => setMode('login')}>
+                  Back to sign in
                 </button>
               </>
             ) : (
               <>
-                Already registered?{' '}
-                <button
-                  type="button"
-                  onClick={() => setMode('login')}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    color: 'var(--primary)',
-                    fontWeight: 700,
-                    cursor: 'pointer'
-                  }}
-                >
-                  Sign in here
+                Already have an account?
+                <button type="button" onClick={() => setMode('login')}>
+                  Sign in
                 </button>
               </>
             )}
           </div>
+
+          <div className="auth-legal">
+            <ShieldCheck size={13} />
+            <span>Private by design. Your data stays in your workspace.</span>
+          </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 };

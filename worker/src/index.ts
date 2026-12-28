@@ -31,20 +31,36 @@ app.use('*', async (c, next) => {
 });
 
 // Health check
-app.get('/api/health', (c) => {
+const handleHealth = (c: any) => {
   return c.json({
     status: 'healthy',
     runtime: 'Cloudflare Workers (Edge)',
     timestamp: new Date().toISOString()
   });
-});
+};
+app.get('/health', handleHealth);
+app.get('/api/health', handleHealth);
 
-// Mount Routes
+// Mount Routes (supporting both /api/* and root /* endpoints)
+app.route('/auth', authRoutes);
 app.route('/api/auth', authRoutes);
+
+app.route('/user', authRoutes);
+app.route('/api/user', authRoutes);
+
+app.route('/categories', categoryRoutes);
 app.route('/api/categories', categoryRoutes);
+
+app.route('/transactions', transactionRoutes);
 app.route('/api/transactions', transactionRoutes);
+
+app.route('/budgets', budgetRoutes);
 app.route('/api/budgets', budgetRoutes);
+
+app.route('/reports', reportRoutes);
 app.route('/api/reports', reportRoutes);
+
+app.route('/notifications', notificationRoutes);
 app.route('/api/notifications', notificationRoutes);
 
 // 404 Handler
