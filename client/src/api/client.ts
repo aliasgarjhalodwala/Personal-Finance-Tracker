@@ -1,4 +1,6 @@
-const API_BASE = (import.meta.env.VITE_API_BASE_URL || '/api').replace(/\/$/, '');
+const PROD_API_BASE = 'https://expense-tracker-api.jhalodwalaaliasgar53.workers.dev';
+// In production, default to the deployed Worker API. In dev, Vite proxies /api to the local server.
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || (import.meta.env.PROD ? PROD_API_BASE : '/api')).replace(/\/$/, '');
 
 export class ApiError extends Error {
   statusCode: number;
