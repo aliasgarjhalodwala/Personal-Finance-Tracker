@@ -1,4 +1,3 @@
-import React from 'react';
 import {
   Utensils,
   Coffee,
@@ -60,7 +59,6 @@ import {
   BookOpen,
   Award,
   PenTool,
-  Bookmark,
   Building,
   Wallet,
   CreditCard,

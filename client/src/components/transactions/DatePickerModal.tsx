@@ -4,7 +4,7 @@ import { getCurrentTimeString } from '../../utils/date';
 
 interface DatePickerModalProps {
   initialDate: string; // YYYY-MM-DD
-  initialTime?: string; // HH:mm or 10:42 AM
+  initialTime?: string; // HH:mm or h:mm AM/PM
   onSelect: (date: string, time?: string) => void;
   onClose: () => void;
 }
@@ -174,10 +174,10 @@ export const DatePickerModal: React.FC<DatePickerModalProps> = ({
               className="cal-time-input"
               value={timeValue}
               onChange={(e) => setTimeValue(e.target.value)}
-              placeholder="10:42 AM"
+              placeholder={getCurrentTimeString()}
             />
             <p className="modal-sub" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 5, marginTop: 10 }}>
-              <Clock size={12} /> Use a format like 10:42 AM
+              <Clock size={12} /> Defaults to current time; use a format like h:mm AM/PM
             </p>
           </div>
         )}
